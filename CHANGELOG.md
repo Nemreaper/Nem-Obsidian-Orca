@@ -1,9 +1,15 @@
 # Changelog
 
+## 1.1.0 — 2026-12-12
+
+- Upgraded **Nem Obsidian Light** to **Anti-Obsidian (Ink & Dark Shards)**: pure `#FFFFFF` paper canvas, `#F2F2F2` chrome, crisp `#141414` obsidian ink text (`18.42:1` on canvas, `4.62:1` at 60% sidebar dimming), literal `#141414` dark obsidian shards with `#E09548` bronze text (`7.51:1`) for active sidebar rows and primary buttons, `#F4EFE9` editor current-line highlight (`>= 4.79:1` across all 35 syntax rules), and `#CCCCCC` editorial borders.
+- Darkened Light terminal foreground and ANSI black to `#141414` to match the Anti-Obsidian UI ink.
+- Re-rendered `images/cover.png` to preview the updated Anti-Obsidian Light window.
+
 ## 1.0.0 — 2026-12-12
 
 - Initial public release of **Nem Obsidian** for Orca (`execution: "data"`, zero permissions required).
-- Includes **Nem Obsidian** (Dark) and **Nem Obsidian Light** app themes calibrated to WCAG AA across all 31 Orca tokens (including 60%-dimmed sidebar navigation and `#1F1F1F` / `#F2EDE7` editor current-line highlights).
+- Includes **Nem Obsidian** (Dark) and **Nem Obsidian Light** app themes calibrated to WCAG AA across all 31 Orca tokens.
 - Includes 35 Dark and 35 Light TextMate syntax rules clearing `>= 4.56:1` Dark and `>= 4.71:1` Light both off and on the active editor line.
 - Includes matching Dark (`#0A0A0A`) and Light (`#FFFFFF`) 16-color terminal palettes.
 - Includes **Nem Obsidian Icons** with 38 dual-mode 16x16 SVG file and folder icons plus custom storefront icon and cover artwork.

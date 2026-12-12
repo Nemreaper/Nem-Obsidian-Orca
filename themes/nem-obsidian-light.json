@@ -4,29 +4,29 @@
   "tokens": {
     "--background": "#FFFFFF",
     "--editor-surface": "#FFFFFF",
-    "--foreground": "#333333",
+    "--foreground": "#141414",
     "--card": "#F7F7F7",
-    "--card-foreground": "#333333",
+    "--card-foreground": "#141414",
     "--popover": "#FFFFFF",
-    "--popover-foreground": "#333333",
-    "--primary": "#A24D00",
-    "--primary-foreground": "#FFFFFF",
-    "--secondary": "#F0F0F0",
-    "--secondary-foreground": "#333333",
-    "--muted": "#F0F0F0",
-    "--muted-foreground": "#666666",
-    "--accent": "#F2EDE7",
+    "--popover-foreground": "#141414",
+    "--primary": "#141414",
+    "--primary-foreground": "#E09548",
+    "--secondary": "#F2F2F2",
+    "--secondary-foreground": "#141414",
+    "--muted": "#F2F2F2",
+    "--muted-foreground": "#5E5E5E",
+    "--accent": "#F4EFE9",
     "--accent-foreground": "#803C00",
-    "--border": "#DDDDDD",
+    "--border": "#CCCCCC",
     "--input": "#B8B8B8",
     "--ring": "#A24D00",
-    "--sidebar": "#F0F0F0",
-    "--sidebar-foreground": "#280E00",
-    "--sidebar-primary": "#A24D00",
-    "--sidebar-primary-foreground": "#FFFFFF",
-    "--sidebar-accent": "#DFD8D0",
-    "--sidebar-accent-foreground": "#803C00",
-    "--sidebar-border": "#DDDDDD",
+    "--sidebar": "#F2F2F2",
+    "--sidebar-foreground": "#141414",
+    "--sidebar-primary": "#141414",
+    "--sidebar-primary-foreground": "#E09548",
+    "--sidebar-accent": "#141414",
+    "--sidebar-accent-foreground": "#E09548",
+    "--sidebar-border": "#CCCCCC",
     "--sidebar-ring": "#A24D00",
     "--chart-1": "#A24D00",
     "--chart-2": "#007A33",
@@ -86,7 +86,7 @@
         "meta.template.expression"
       ],
       "settings": {
-        "foreground": "#333333"
+        "foreground": "#141414"
       }
     },
     {
@@ -180,7 +180,7 @@
         "meta.definition.variable"
       ],
       "settings": {
-        "foreground": "#333333"
+        "foreground": "#141414"
       }
     },
     {
@@ -191,7 +191,7 @@
         "meta.object-literal.key"
       ],
       "settings": {
-        "foreground": "#333333"
+        "foreground": "#141414"
       }
     },
     {
@@ -266,7 +266,7 @@
         "punctuation.definition.bold"
       ],
       "settings": {
-        "foreground": "#333333",
+        "foreground": "#141414",
         "fontStyle": "bold"
       }
     },
@@ -277,7 +277,7 @@
         "punctuation.definition.italic"
       ],
       "settings": {
-        "foreground": "#333333",
+        "foreground": "#141414",
         "fontStyle": "italic"
       }
     },

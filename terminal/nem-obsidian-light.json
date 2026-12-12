@@ -3,10 +3,10 @@
   "mode": "light",
   "terminal": {
     "background": "#FFFFFF",
-    "foreground": "#333333",
+    "foreground": "#141414",
     "cursor": "#A24D00",
     "selectionBackground": "#EED9C4",
-    "black": "#333333",
+    "black": "#141414",
     "red": "#C03030",
     "green": "#007A33",
     "yellow": "#A24D00",
