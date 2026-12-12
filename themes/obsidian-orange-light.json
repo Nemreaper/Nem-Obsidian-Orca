@@ -120,7 +120,7 @@
         "storage.modifier"
       ],
       "settings": {
-        "foreground": "#823900"
+        "foreground": "#A24D00"
       }
     },
     {
@@ -154,7 +154,7 @@
         "storage.type.enum"
       ],
       "settings": {
-        "foreground": "#A64B07"
+        "foreground": "#823900"
       }
     },
     {
@@ -168,7 +168,7 @@
         "variable.function"
       ],
       "settings": {
-        "foreground": "#A64B07"
+        "foreground": "#823900"
       }
     },
     {
@@ -212,7 +212,7 @@
         "meta.attribute"
       ],
       "settings": {
-        "foreground": "#A64B07"
+        "foreground": "#823900"
       }
     },
     {
@@ -243,7 +243,7 @@
         "entity.name.tag.css"
       ],
       "settings": {
-        "foreground": "#A64B07"
+        "foreground": "#823900"
       }
     },
     {
@@ -387,7 +387,7 @@
         "tag.decorator"
       ],
       "settings": {
-        "foreground": "#A64B07"
+        "foreground": "#823900"
       }
     },
     {
