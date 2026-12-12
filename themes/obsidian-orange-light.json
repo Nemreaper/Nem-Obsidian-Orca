@@ -15,7 +15,7 @@
     "--secondary-foreground": "#333333",
     "--muted": "#F0F0F0",
     "--muted-foreground": "#666666",
-    "--accent": "#EBE5DE",
+    "--accent": "#F2EDE7",
     "--accent-foreground": "#803C00",
     "--border": "#DDDDDD",
     "--input": "#B8B8B8",
@@ -43,7 +43,7 @@
         "string.comment"
       ],
       "settings": {
-        "foreground": "#6E6E6E",
+        "foreground": "#636363",
         "fontStyle": "italic"
       }
     },
@@ -66,7 +66,7 @@
         "string.regexp"
       ],
       "settings": {
-        "foreground": "#007F39"
+        "foreground": "#006B54"
       }
     },
     {
@@ -120,7 +120,7 @@
         "storage.modifier"
       ],
       "settings": {
-        "foreground": "#A24D00"
+        "foreground": "#823900"
       }
     },
     {
@@ -154,7 +154,7 @@
         "storage.type.enum"
       ],
       "settings": {
-        "foreground": "#B2540D"
+        "foreground": "#A64B07"
       }
     },
     {
@@ -164,10 +164,11 @@
         "entity.name.method",
         "support.function",
         "meta.function-call entity.name.function",
+        "meta.function-call.generic",
         "variable.function"
       ],
       "settings": {
-        "foreground": "#B2540D"
+        "foreground": "#A64B07"
       }
     },
     {
@@ -211,7 +212,7 @@
         "meta.attribute"
       ],
       "settings": {
-        "foreground": "#B2540D"
+        "foreground": "#A64B07"
       }
     },
     {
@@ -242,7 +243,7 @@
         "entity.name.tag.css"
       ],
       "settings": {
-        "foreground": "#B2540D"
+        "foreground": "#A64B07"
       }
     },
     {
@@ -286,7 +287,7 @@
         "markup.strikethrough"
       ],
       "settings": {
-        "foreground": "#6E6E6E",
+        "foreground": "#636363",
         "fontStyle": "strikethrough"
       }
     },
@@ -386,7 +387,7 @@
         "tag.decorator"
       ],
       "settings": {
-        "foreground": "#B2540D"
+        "foreground": "#A64B07"
       }
     },
     {
@@ -406,7 +407,7 @@
         "invalid.deprecated"
       ],
       "settings": {
-        "foreground": "#6E6E6E",
+        "foreground": "#636363",
         "fontStyle": "strikethrough"
       }
     },

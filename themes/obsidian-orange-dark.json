@@ -15,7 +15,7 @@
     "--secondary-foreground": "#CCCCCC",
     "--muted": "#1A1A1A",
     "--muted-foreground": "#9B9B9B",
-    "--accent": "#262626",
+    "--accent": "#1F1F1F",
     "--accent-foreground": "#E09548",
     "--border": "#333333",
     "--input": "#333333",
@@ -164,6 +164,7 @@
         "entity.name.method",
         "support.function",
         "meta.function-call entity.name.function",
+        "meta.function-call.generic",
         "variable.function"
       ],
       "settings": {

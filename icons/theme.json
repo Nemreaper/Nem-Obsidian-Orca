@@ -94,7 +94,17 @@
     "spec.tsx": "icons/svg/test.svg",
     "test.js": "icons/svg/test.svg",
     "spec.js": "icons/svg/test.svg",
-    "env": "icons/svg/env.svg"
+    "env": "icons/svg/env.svg",
+    "pdf": "icons/svg/doc-rich.svg",
+    "doc": "icons/svg/doc-rich.svg",
+    "docx": "icons/svg/doc-rich.svg",
+    "rtf": "icons/svg/doc-rich.svg",
+    "zip": "icons/svg/archive.svg",
+    "tar": "icons/svg/archive.svg",
+    "gz": "icons/svg/archive.svg",
+    "tgz": "icons/svg/archive.svg",
+    "7z": "icons/svg/archive.svg",
+    "rar": "icons/svg/archive.svg"
   },
   "folderNames": {
     "src": "icons/svg/folder-src.svg",
@@ -118,7 +128,15 @@
     ".vscode": "icons/svg/folder-config.svg",
     ".orca": "icons/svg/folder-config.svg",
     ".git": "icons/svg/folder-git.svg",
-    ".github": "icons/svg/folder-git.svg"
+    ".github": "icons/svg/folder-git.svg",
+    "skills": "icons/svg/folder-docs.svg",
+    ".claude": "icons/svg/folder-config.svg",
+    ".agents": "icons/svg/folder-config.svg",
+    "artifacts": "icons/svg/folder-config.svg",
+    "scratch": "icons/svg/folder-config.svg",
+    "build": "icons/svg/folder-config.svg",
+    "dist": "icons/svg/folder-config.svg",
+    "out": "icons/svg/folder-config.svg"
   },
   "folderNamesExpanded": {
     "src": "icons/svg/folder-src-open.svg",
@@ -142,6 +160,14 @@
     ".vscode": "icons/svg/folder-config-open.svg",
     ".orca": "icons/svg/folder-config-open.svg",
     ".git": "icons/svg/folder-git-open.svg",
-    ".github": "icons/svg/folder-git-open.svg"
+    ".github": "icons/svg/folder-git-open.svg",
+    "skills": "icons/svg/folder-docs-open.svg",
+    ".claude": "icons/svg/folder-config-open.svg",
+    ".agents": "icons/svg/folder-config-open.svg",
+    "artifacts": "icons/svg/folder-config-open.svg",
+    "scratch": "icons/svg/folder-config-open.svg",
+    "build": "icons/svg/folder-config-open.svg",
+    "dist": "icons/svg/folder-config-open.svg",
+    "out": "icons/svg/folder-config-open.svg"
   }
 }

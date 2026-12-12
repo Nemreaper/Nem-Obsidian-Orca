@@ -2,7 +2,7 @@
   "manifestVersion": 2,
   "id": "obsidian-orange",
   "name": "Obsidian Orange",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "execution": "data",
   "description": "Bronze on obsidian, in dark and light. Matching syntax, terminal colors, and custom file icons — ported from Obsidian Orange.",
   "author": {
