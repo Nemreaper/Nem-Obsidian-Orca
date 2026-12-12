@@ -1,0 +1,54 @@
+{
+  "manifestVersion": 2,
+  "id": "obsidian-orange",
+  "name": "Obsidian Orange",
+  "version": "1.0.0",
+  "execution": "data",
+  "description": "Bronze on obsidian, in dark and light. Matching syntax, terminal colors, and custom file icons — ported from Obsidian Orange.",
+  "author": {
+    "name": "David Kellogg"
+  },
+  "license": "MIT",
+  "engines": {
+    "orca": ">=1.4.246"
+  },
+  "icon": "images/icon.png",
+  "cover": {
+    "path": "images/cover.png",
+    "alt": "Obsidian Orange Dark and Light preview for Orca showing obsidian surfaces, bronze navigation, emerald strings, cerulean constants, terminal, and swatches"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "obsidian-orange-dark",
+        "title": "Obsidian Orange",
+        "path": "themes/obsidian-orange-dark.json"
+      },
+      {
+        "id": "obsidian-orange-light",
+        "title": "Obsidian Orange Light",
+        "path": "themes/obsidian-orange-light.json"
+      }
+    ],
+    "terminalThemes": [
+      {
+        "id": "obsidian-orange-dark",
+        "title": "Obsidian Orange",
+        "path": "terminal/obsidian-orange-dark.json"
+      },
+      {
+        "id": "obsidian-orange-light",
+        "title": "Obsidian Orange Light",
+        "path": "terminal/obsidian-orange-light.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "obsidian-orange-icons",
+        "title": "Obsidian Orange Icons",
+        "path": "icons/theme.json"
+      }
+    ]
+  },
+  "capabilities": []
+}
