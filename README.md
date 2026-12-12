@@ -28,7 +28,7 @@ A faithful Orca theme bundle bringing **Obsidian Orange** — originally designe
 | Functions / Types / Secondary Bronze | `#E09548` | `#823900` |
 | Sidebar Nav (60%-Opacity Compensated) | `#FFBE73` | `#280E00` |
 | Emerald (Strings / Code / Added) | `#50C878` | `#007A33` |
-| String Escapes / Regex | `#3AD980` | `#006B54` |
+| String Escapes / Regex | `#6FDB95` | `#006B54` |
 | Cerulean (Links / Numbers / Info) | `#2A8DCF` | `#0067A5` |
 | Crimson (Errors / Deleted) | `#E06C6C` | `#C03030` |
 | Primary Text | `#CCCCCC` | `#333333` |
