@@ -1,13 +1,15 @@
 {
   "manifestVersion": 2,
-  "id": "obsidian-orange",
-  "name": "Obsidian Orange",
-  "version": "1.1.1",
+  "id": "nem-obsidian",
+  "publisher": "davidkellogg032290-collab",
+  "name": "Nem Obsidian",
+  "version": "1.0.0",
   "execution": "data",
   "description": "Dark and light themes with syntax, terminals, and file icons.",
   "author": {
     "name": "David Kellogg"
   },
+  "repository": "https://github.com/davidkellogg032290-collab/nem-obsidian-orca",
   "license": "MIT",
   "engines": {
     "orca": ">=1.4.246"
@@ -15,37 +17,37 @@
   "icon": "images/icon.png",
   "cover": {
     "path": "images/cover.png",
-    "alt": "Obsidian Orange Dark and Light preview for Orca showing obsidian surfaces, bronze navigation, emerald strings, cerulean constants, terminal, and swatches"
+    "alt": "Nem Obsidian Dark and Light preview for Orca showing obsidian surfaces, bronze navigation, emerald strings, cerulean constants, terminal, and swatches"
   },
   "contributes": {
     "themes": [
       {
-        "id": "obsidian-orange-dark",
-        "title": "Obsidian Orange",
-        "path": "themes/obsidian-orange-dark.json"
+        "id": "nem-obsidian-dark",
+        "title": "Nem Obsidian",
+        "path": "themes/nem-obsidian-dark.json"
       },
       {
-        "id": "obsidian-orange-light",
-        "title": "Obsidian Orange Light",
-        "path": "themes/obsidian-orange-light.json"
+        "id": "nem-obsidian-light",
+        "title": "Nem Obsidian Light",
+        "path": "themes/nem-obsidian-light.json"
       }
     ],
     "terminalThemes": [
       {
-        "id": "obsidian-orange-dark",
-        "title": "Obsidian Orange",
-        "path": "terminal/obsidian-orange-dark.json"
+        "id": "nem-obsidian-dark",
+        "title": "Nem Obsidian",
+        "path": "terminal/nem-obsidian-dark.json"
       },
       {
-        "id": "obsidian-orange-light",
-        "title": "Obsidian Orange Light",
-        "path": "terminal/obsidian-orange-light.json"
+        "id": "nem-obsidian-light",
+        "title": "Nem Obsidian Light",
+        "path": "terminal/nem-obsidian-light.json"
       }
     ],
     "iconThemes": [
       {
-        "id": "obsidian-orange-icons",
-        "title": "Obsidian Orange Icons",
+        "id": "nem-obsidian-icons",
+        "title": "Nem Obsidian Icons",
         "path": "icons/theme.json"
       }
     ]

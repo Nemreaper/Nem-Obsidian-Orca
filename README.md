@@ -1,17 +1,17 @@
-# Obsidian Orange for Orca
+# Nem Obsidian for Orca
 
-A faithful Orca theme bundle bringing **Obsidian Orange** — originally designed for Obsidian by Alex Frangiamore and ported to VS Code by David Kellogg — into Orca with complete Dark and Light UI themes, TextMate syntax highlighting, matching terminal palettes, and custom flat geometric file and folder icons.
+A high-contrast Dark and Light theme bundle for Orca built by David Kellogg — pairing matte obsidian dark surfaces and clean daylight light surfaces with warm bronze-amber accents, emerald strings, cerulean constants, matching 16-color terminals, and 38 dual-mode flat geometric file and folder icons.
 
 ## What's Included
 
 - **App Themes (`contributes.themes`)**
-  - **Obsidian Orange** (Dark): Matte obsidian canvas (`#0F0F0F`), elevated charcoal chrome (`#141414`), burnished bronze accents and navigation (`#CD7F32` / `#E09548`), crisp `#333333` dividers, emerald strings and inline code (`#50C878`), AA-lifted cerulean constants and links (`#2A8DCF`), and soft crimson errors (`#E06C6C`).
-  - **Obsidian Orange Light**: Clean daylight white canvas (`#FFFFFF`), soft light-gray chrome (`#F0F0F0` / `#F7F7F7`), deep burnt-orange accents and keywords (`#A24D00` / `#823900`), forest emerald strings (`#007A33`), cerulean constants and links (`#0067A5`), and crimson errors (`#C03030`).
+  - **Nem Obsidian** (Dark): Matte obsidian canvas (`#0F0F0F`), elevated charcoal chrome (`#141414`), burnished bronze accents and navigation (`#CD7F32` / `#E09548`), crisp `#333333` dividers, emerald strings and inline code (`#50C878`), AA-lifted cerulean constants and links (`#2A8DCF`), and soft crimson errors (`#E06C6C`).
+  - **Nem Obsidian Light**: Clean daylight white canvas (`#FFFFFF`), soft light-gray chrome (`#F0F0F0` / `#F7F7F7`), deep burnt-orange accents and keywords (`#A24D00` / `#823900`), forest emerald strings (`#007A33`), cerulean constants and links (`#0067A5`), and crimson errors (`#C03030`).
 - **Terminal Themes (`contributes.terminalThemes`)**
-  - **Obsidian Orange** (Dark, `#0A0A0A` well + bronze cursor + full 16-color ANSI palette)
-  - **Obsidian Orange Light** (Light, `#FFFFFF` canvas + burnt-orange cursor + full 16-color ANSI palette with AA-safe white/brightWhite)
+  - **Nem Obsidian** (Dark, `#0A0A0A` well + bronze cursor + full 16-color ANSI palette)
+  - **Nem Obsidian Light** (Light, `#FFFFFF` canvas + burnt-orange cursor + full 16-color ANSI palette with AA-safe white/brightWhite)
 - **File and Folder Icon Theme (`contributes.iconThemes`)**
-  - **Obsidian Orange Icons**: 38 flat 2D geometric 16x16 dual-mode SVG icons tuned to the bronze, emerald, cerulean, crimson, and neutral silver palette — covering Markdown, TypeScript/JavaScript, Python, Lua, WoW `.toc`, Rust, PowerShell/Shell, JSON/YAML/TOML, HTML/CSS, PDF/DOCX, archives, audio/fonts, Git, images, tests, locks, and semantic folders.
+  - **Nem Obsidian Icons**: 38 flat 2D geometric 16x16 dual-mode SVG icons tuned to the bronze, emerald, cerulean, crimson, and neutral silver palette — covering Markdown, TypeScript/JavaScript, Python, Lua, WoW `.toc`, Rust, PowerShell/Shell, JSON/YAML/TOML, HTML/CSS, PDF/DOCX, archives, audio/fonts, Git, images, tests, locks, and semantic folders.
 
 ## Palette Reference
 
@@ -34,15 +34,16 @@ A faithful Orca theme bundle bringing **Obsidian Orange** — originally designe
 | Primary Text | `#CCCCCC` | `#333333` |
 | Muted Text | `#9B9B9B` | `#666666` |
 
-## Local Install & Development
+## Install
+
+Install from Orca **Settings -> Plugins -> Discover**, or directly from GitHub:
 
 ```sh
-orca plugin validate .
-orca plugin install .
+orca plugin install https://github.com/davidkellogg032290-collab/nem-obsidian-orca
 ```
 
-Zero permissions or approval prompts are required (`execution: "data"`). Pick **Obsidian Orange** in **Settings -> Appearance** for App Theme, Terminal Theme, and Icon Theme.
+Zero permissions or approval prompts are required (`execution: "data"`). Pick **Nem Obsidian** in **Settings -> Appearance** for App Theme, Terminal Theme, and Icon Theme.
 
 ## Credits
 
-Based on the [Obsidian Orange](https://obsidian.md) theme by Alex Frangiamore and David Kellogg's custom VS Code Obsidian Orange port.
+Palette inspired by the [Orange](https://obsidian.md) Obsidian theme by Alex Frangiamore, expanded and calibrated by David Kellogg for Orca and VS Code.
