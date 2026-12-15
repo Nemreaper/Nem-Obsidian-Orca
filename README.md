@@ -39,7 +39,7 @@ A high-contrast Dark and Anti-Obsidian Light theme bundle for Orca built by Davi
 Install from Orca **Settings -> Plugins -> Discover**, or directly from GitHub:
 
 ```sh
-orca plugin install https://github.com/davidkellogg032290-collab/nem-obsidian-orca
+orca plugin install https://github.com/Nemreaper/Nem-Obsidian-Orca
 ```
 
 Zero permissions or approval prompts are required (`execution: "data"`). Pick **Nem Obsidian** in **Settings -> Appearance** for App Theme, Terminal Theme, and Icon Theme.

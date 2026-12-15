@@ -1,7 +1,7 @@
 {
   "manifestVersion": 2,
   "id": "nem-obsidian",
-  "publisher": "davidkellogg032290-collab",
+  "publisher": "nemreaper",
   "name": "Nem Obsidian",
   "version": "1.1.0",
   "execution": "data",
@@ -9,7 +9,7 @@
   "author": {
     "name": "David Kellogg"
   },
-  "repository": "https://github.com/davidkellogg032290-collab/nem-obsidian-orca",
+  "repository": "https://github.com/Nemreaper/Nem-Obsidian-Orca",
   "license": "MIT",
   "engines": {
     "orca": ">=1.4.246"
