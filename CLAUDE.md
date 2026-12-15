@@ -1,4 +1,4 @@
-# nem-obsidian-orca — thin pointer
+# Nem-Obsidian-Orca — thin pointer
 
 Canonical instructions for this repository live in `AGENTS.md` — read it before touching any file here.
 

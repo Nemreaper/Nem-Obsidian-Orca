@@ -1,8 +1,8 @@
-# nem-obsidian-orca — Agent Entry Point
+# Nem-Obsidian-Orca — Agent Entry Point
 
 Orca theme plugin **Nem Obsidian** (`id: nem-obsidian`, `execution: data`, no code, no
 permissions). It ships the Nem Obsidian dark and Anti-Obsidian light app themes, matching terminal
-themes, and a file-icon theme. Remote: `https://github.com/Nemreaper/nem-obsidian-orca.git`,
+themes, and a file-icon theme. Remote: `https://github.com/Nemreaper/Nem-Obsidian-Orca.git`,
 branch `main`.
 
 ## Layout
@@ -33,7 +33,7 @@ After installing, pick **Nem Obsidian** in Settings -> Appearance for app, termi
 
 ## Repo rules
 
-1. **Palette parity.** Colors are shared with `../nem-obsidian-vscode` and the Orange Obsidian theme
+1. **Palette parity.** Colors are shared with `../Nem-Obsidian-VSCode` and the Orange Obsidian theme
    backup in `Nem-Hub/Obsidian/themes/`. A palette change here needs the matching change there, and
    the README palette table must stay accurate.
 2. **Keep it data-only.** Do not add code entry points or capabilities. `execution: "data"` is why
