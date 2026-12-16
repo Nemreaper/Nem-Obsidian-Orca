@@ -1,22 +1,12 @@
 # Nem Obsidian for Orca
 
-Keep your editor, terminal and file icons consistent in a high-contrast dark or light workspace.
+High-contrast dark and light app themes, terminal palettes, and 38 dual-mode SVG file icons for Orca.
 
-[Install from GitHub](#start-here) · [VS Code edition](https://github.com/Nemreaper/Nem-Obsidian-VSCode)
+[Download and install](#download-and-install) · [VS Code edition](https://github.com/Nemreaper/Nem-Obsidian-VSCode)
 
 ![Dark and light color and syntax samples rendered from the public Nem Obsidian theme definitions](Docs/Images/Theme-Samples.png)
 
 *The same syntax sample in both palettes, rendered directly from the public theme JSON. This is a color reference, not an Orca window capture.*
-
-## Start here
-
-Requires Orca **1.4.246 or newer**. Install from **Settings → Plugins → Discover**, or run:
-
-```sh
-orca plugin install https://github.com/Nemreaper/Nem-Obsidian-Orca
-```
-
-In **Settings → Appearance**, choose **Nem Obsidian** or **Nem Obsidian Light** for the app and terminal, then **Nem Obsidian Icons** for file icons. The bundle is data-only and requests no permissions.
 
 <details>
 <summary>Illustrated bundle cover</summary>
@@ -27,18 +17,28 @@ In **Settings → Appearance**, choose **Nem Obsidian** or **Nem Obsidian Light*
 
 </details>
 
-## What's Included
+## Download and install
 
-- **App Themes (`contributes.themes`)**
-  - **Nem Obsidian** (Dark): Matte obsidian canvas (`#0F0F0F`), elevated charcoal chrome (`#141414`), burnished bronze accents and navigation (`#CD7F32` / `#E09548`), crisp `#333333` dividers, emerald strings and inline code (`#50C878`), AA-lifted cerulean constants and links (`#2A8DCF`), and soft crimson errors (`#E06C6C`).
-  - **Nem Obsidian Light** (Anti-Obsidian): Pure `#FFFFFF` paper canvas, `#F2F2F2` chrome, crisp `#141414` obsidian ink text, dark `#141414` obsidian shards with `#E09548` bronze text on active rows and primary buttons, deep burnt-orange keywords (`#A24D00` / `#823900`), forest emerald strings (`#007A33`), cerulean constants (`#0067A5`), and crimson errors (`#C03030`).
-- **Terminal Themes (`contributes.terminalThemes`)**
-  - **Nem Obsidian** (Dark, `#0A0A0A` well + bronze cursor + full 16-color ANSI palette)
-  - **Nem Obsidian Light** (Light, `#FFFFFF` canvas + `#141414` obsidian ink + burnt-orange cursor + full 16-color ANSI palette with AA-safe white/brightWhite)
-- **File and Folder Icon Theme (`contributes.iconThemes`)**
-  - **Nem Obsidian Icons**: 38 flat 2D geometric 16x16 dual-mode SVG icons tuned to the bronze, emerald, cerulean, crimson, and neutral silver palette — covering Markdown, TypeScript/JavaScript, Python, Lua, WoW `.toc`, Rust, PowerShell/Shell, JSON/YAML/TOML, HTML/CSS, PDF/DOCX, archives, audio/fonts, Git, images, tests, locks, and semantic folders.
+Requires Orca **1.4.246 or newer**. Install from **Settings -> Plugins -> Discover**, or run:
 
-## Palette Reference
+```sh
+orca plugin install https://github.com/Nemreaper/Nem-Obsidian-Orca
+```
+
+The bundle is data-only and requests no permissions.
+
+## Usage
+
+Open **Settings -> Appearance**, choose **Nem Obsidian** or **Nem Obsidian Light** for the app and terminal, then select **Nem Obsidian Icons** for file icons.
+
+### What's included
+
+- **App themes (`contributes.themes`):** **Nem Obsidian** (matte `#0F0F0F` canvas, `#141414` chrome, `#CD7F32` / `#E09548` bronze accents, `#50C878` emerald strings, `#2A8DCF` cerulean constants, `#E06C6C` crimson errors) and **Nem Obsidian Light** (pure `#FFFFFF` canvas, `#F2F2F2` chrome, `#141414` obsidian ink and active shards with `#E09548` bronze text, `#A24D00` / `#823900` burnt-orange keywords, `#007A33` emerald strings, `#0067A5` cerulean constants, `#C03030` crimson errors).
+- **Terminal themes (`contributes.terminalThemes`):** **Nem Obsidian** (`#0A0A0A` well, bronze cursor, full 16-color ANSI palette) and **Nem Obsidian Light** (`#FFFFFF` canvas, `#141414` ink, burnt-orange cursor, AA-safe 16-color ANSI palette).
+- **File and folder icons (`contributes.iconThemes`):** **Nem Obsidian Icons** with 38 flat 16x16 dual-mode SVG icons covering Markdown, TypeScript/JavaScript, Python, Lua, WoW `.toc`, Rust, PowerShell/Shell, JSON/YAML/TOML, HTML/CSS, PDF/DOCX, archives, audio/fonts, Git, images, tests, locks, and semantic folders.
+
+<details>
+<summary>Palette reference</summary>
 
 | Role | Dark | Light (Anti-Obsidian) |
 | --- | --- | --- |
@@ -58,6 +58,17 @@ In **Settings → Appearance**, choose **Nem Obsidian** or **Nem Obsidian Light*
 | Crimson (Errors / Deleted) | `#E06C6C` | `#C03030` |
 | Primary Text | `#CCCCCC` | `#141414` |
 | Muted Text | `#9B9B9B` | `#5E5E5E` |
+
+</details>
+
+## More Nem projects
+
+**Editor Themes:**
+- [Nem Obsidian for Orca](https://github.com/Nemreaper/Nem-Obsidian-Orca) · [Nem Obsidian for VS Code](https://github.com/Nemreaper/Nem-Obsidian-VSCode)
+
+**WoW Addons & Tools** ([Nem's Nexus Discord](https://discord.gg/jCp23AmQ6P)):
+- [Nem: DPS Alerts](https://github.com/Nemreaper/NemDpsAlerts) · [Nem: Tank Alerts](https://github.com/Nemreaper/NemTankAlerts) · [Nem: Healer Alerts](https://github.com/Nemreaper/NemHealerAlerts) · [Nem: Pet Alerts](https://github.com/Nemreaper/NemPetAlerts) · [Nem: UI Swap](https://github.com/Nemreaper/NemUISwap)
+- [Nem WoW Keybinds](https://github.com/Nemreaper/Nem-WoW-Keybinds) · [Nem Sim Coach](https://github.com/Nemreaper/Nem-Sim-Coach) · [Nem PvP Coach](https://github.com/Nemreaper/Nem-PvP-Coach) · [Nem: Blitz Caller](https://github.com/Nemreaper/Nem-Blitz-Caller)
 
 ## Credits
 
