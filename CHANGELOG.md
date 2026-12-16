@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2 — 2026-12-16
+
+- Author shown as Nemreaper. README hero is the illustrated cover, and Nem Voice is linked in More Nem projects. No theme changes.
+
 ## 1.1.1 — 2026-12-15
 
 - Published under the `nemreaper` publisher id with the `Nemreaper/Nem-Obsidian-Orca` repository URL. No theme changes.
