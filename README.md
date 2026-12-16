@@ -1,6 +1,31 @@
 # Nem Obsidian for Orca
 
-A high-contrast Dark and Anti-Obsidian Light theme bundle for Orca built by David Kellogg — pairing matte obsidian dark surfaces and crisp ink-on-white daylight surfaces with dark obsidian shards, burnished bronze accents, emerald strings, cerulean constants, matching 16-color terminals, and 38 dual-mode flat geometric file and folder icons.
+Keep your editor, terminal and file icons consistent in a high-contrast dark or light workspace.
+
+[Install from GitHub](#start-here) · [VS Code edition](https://github.com/Nemreaper/Nem-Obsidian-VSCode)
+
+![Dark and light color and syntax samples rendered from the public Nem Obsidian theme definitions](Docs/Images/Theme-Samples.png)
+
+*The same syntax sample in both palettes, rendered directly from the public theme JSON. This is a color reference, not an Orca window capture.*
+
+## Start here
+
+Requires Orca **1.4.246 or newer**. Install from **Settings → Plugins → Discover**, or run:
+
+```sh
+orca plugin install https://github.com/Nemreaper/Nem-Obsidian-Orca
+```
+
+In **Settings → Appearance**, choose **Nem Obsidian** or **Nem Obsidian Light** for the app and terminal, then **Nem Obsidian Icons** for file icons. The bundle is data-only and requests no permissions.
+
+<details>
+<summary>Illustrated bundle cover</summary>
+
+![Illustrated Nem Obsidian dark and light editor and terminal cover](images/cover.png)
+
+*Existing promotional illustration of the bundle, not a live screenshot.*
+
+</details>
 
 ## What's Included
 
@@ -33,16 +58,6 @@ A high-contrast Dark and Anti-Obsidian Light theme bundle for Orca built by Davi
 | Crimson (Errors / Deleted) | `#E06C6C` | `#C03030` |
 | Primary Text | `#CCCCCC` | `#141414` |
 | Muted Text | `#9B9B9B` | `#5E5E5E` |
-
-## Install
-
-Install from Orca **Settings -> Plugins -> Discover**, or directly from GitHub:
-
-```sh
-orca plugin install https://github.com/Nemreaper/Nem-Obsidian-Orca
-```
-
-Zero permissions or approval prompts are required (`execution: "data"`). Pick **Nem Obsidian** in **Settings -> Appearance** for App Theme, Terminal Theme, and Icon Theme.
 
 ## Credits
 
