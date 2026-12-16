@@ -4,16 +4,16 @@ High-contrast dark and light app themes, terminal palettes, and 38 dual-mode SVG
 
 [Download and install](#download-and-install) · [VS Code edition](https://github.com/Nemreaper/Nem-Obsidian-VSCode)
 
+![Illustrated Nem Obsidian dark and light editor and terminal cover](images/cover.png)
+
+*Illustration of the dark and light themes in Orca, built from the real theme colors.*
+
+<details>
+<summary>Color and syntax samples</summary>
+
 ![Dark and light color and syntax samples rendered from the public Nem Obsidian theme definitions](Docs/Images/Theme-Samples.png)
 
 *The same syntax sample in both palettes, rendered directly from the public theme JSON. This is a color reference, not an Orca window capture.*
-
-<details>
-<summary>Illustrated bundle cover</summary>
-
-![Illustrated Nem Obsidian dark and light editor and terminal cover](images/cover.png)
-
-*Existing promotional illustration of the bundle, not a live screenshot.*
 
 </details>
 
