@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 — 2026-12-15
+
+- Published under the `nemreaper` publisher id with the `Nemreaper/Nem-Obsidian-Orca` repository URL. No theme changes.
+
 ## 1.1.0 — 2026-12-12
 
 - Upgraded **Nem Obsidian Light** to **Anti-Obsidian (Ink & Dark Shards)**: pure `#FFFFFF` paper canvas, `#F2F2F2` chrome, crisp `#141414` obsidian ink text (`18.42:1` on canvas, `4.62:1` at 60% sidebar dimming), literal `#141414` dark obsidian shards with `#E09548` bronze text (`7.51:1`) for active sidebar rows and primary buttons, `#F4EFE9` editor current-line highlight (`>= 4.79:1` across all 35 syntax rules), and `#CCCCCC` editorial borders.
