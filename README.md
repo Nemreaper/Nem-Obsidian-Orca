@@ -72,4 +72,4 @@ Open **Settings -> Appearance**, choose **Nem Obsidian** or **Nem Obsidian Light
 
 ## Credits
 
-Palette inspired by the [Orange](https://obsidian.md) Obsidian theme by Alex Frangiamore, expanded and calibrated by David Kellogg for Orca and VS Code.
+Palette inspired by the [Orange](https://obsidian.md) Obsidian theme by Alex Frangiamore, expanded and calibrated by Nemreaper for Orca and VS Code.
