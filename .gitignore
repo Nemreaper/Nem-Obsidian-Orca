@@ -1,2 +1,9 @@
 node_modules/
 .orca/
+
+# Local AI agent context (kept on disk, not published)
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+.claude/
+.agents/
