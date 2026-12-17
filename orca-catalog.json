@@ -1,0 +1,69 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-catalog.v2.schema.json",
+  "catalogVersion": 2,
+  "name": "Nemreaper Orca Plugins",
+  "owner": "Nemreaper",
+  "plugins": [
+    {
+      "id": "nemreaper.nem-obsidian",
+      "source": {
+        "kind": "git",
+        "url": "https://github.com/Nemreaper/Nem-Obsidian-Orca.git",
+        "ref": "main"
+      },
+      "description": "Dark and light themes with syntax, terminals, and file icons.",
+      "categories": [
+        "themes",
+        "icons"
+      ],
+      "releases": [
+        {
+          "version": "1.1.2",
+          "commit": "b8022129e38fbc465fa49486603f7cf205779cac",
+          "contentHash": "3e774c9120d1fabc350a5b14995f12122a22c43b6bd105b5b9246b2d651d9e2a",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Nem Obsidian",
+          "contributes": [
+            {
+              "kind": "themes",
+              "name": "Nem Obsidian"
+            },
+            {
+              "kind": "themes",
+              "name": "Nem Obsidian Light"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Nem Obsidian"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Nem Obsidian Light"
+            },
+            {
+              "kind": "iconThemes",
+              "name": "Nem Obsidian Icons"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "images/icon.png",
+              "alt": "Nem Obsidian",
+              "sha256": "933cc36ba743c83bf3de08cfa3138f649bcaa801d8bf5d1477a69bf3e5542153",
+              "width": 512,
+              "height": 512
+            },
+            "cover": {
+              "path": "images/cover.png",
+              "alt": "Nem Obsidian Dark and Light preview for Orca showing obsidian surfaces, bronze navigation, emerald strings, cerulean constants, terminal, and swatches",
+              "sha256": "d60b17e0b72f5ac90a5f7a8f531c302d1a8bd88657f39df2d1d357ede399fc7d",
+              "width": 1600,
+              "height": 1000
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

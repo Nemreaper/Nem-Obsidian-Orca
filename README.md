@@ -19,13 +19,38 @@ High-contrast dark and light app themes, terminal palettes, and 38 dual-mode SVG
 
 ## Download and install
 
-Requires Orca **1.4.246 or newer**. Install from **Settings -> Plugins -> Discover**, or run:
+Requires Orca **1.4.246 or newer**. The bundle is data-only and requests no permissions.
+
+### Via Orca plugin catalog (recommended)
+
+Add this repository as an Orca plugin catalog (re-run with the `--approve <fingerprint>` command Orca prints), then install by plugin ID:
+
+```sh
+orca plugin catalog add Nemreaper/Nem-Obsidian-Orca
+orca plugin install nemreaper.nem-obsidian
+```
+
+You can also install directly from **Settings -> Plugins -> Discover** or from the repository URL without adding the catalog:
 
 ```sh
 orca plugin install https://github.com/Nemreaper/Nem-Obsidian-Orca
 ```
 
-The bundle is data-only and requests no permissions.
+### Updating
+
+Update in place whenever a new release ships:
+
+```sh
+orca plugin update nemreaper.nem-obsidian
+```
+
+Or update every installed Orca plugin at once:
+
+```sh
+orca plugin update --all
+```
+
+Updating in place preserves your active dark, light, and file-icon theme selections in Orca (unlike uninstalling and reinstalling).
 
 ## Usage
 

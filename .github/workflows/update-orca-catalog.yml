@@ -1,0 +1,73 @@
+name: Update Orca Catalog
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to publish in orca-catalog.json (defaults to latest v* tag)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-orca-catalog
+  cancel-in-progress: false
+
+jobs:
+  sync-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main with tags
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Resolve release tag
+        id: resolve_tag
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = "push" ]; then
+            TAG="$REF_NAME"
+          elif [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="$(git tag -l 'v*' --sort=-v:refname | head -n 1)"
+          fi
+          if [ -z "$TAG" ]; then
+            echo "No release tag found." >&2
+            exit 1
+          fi
+          git rev-parse --verify "${TAG}^{commit}" >/dev/null
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Update orca-catalog.json
+        env:
+          TAG: ${{ steps.resolve_tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 scripts/update_orca_catalog.py --ref "$TAG"
+
+      - name: Commit and push catalog update
+        env:
+          TAG: ${{ steps.resolve_tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- orca-catalog.json; then
+            echo "orca-catalog.json is already up to date for ${TAG}."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add orca-catalog.json
+          git commit -m "chore(catalog): sync orca-catalog.json for ${TAG}"
+          git push origin HEAD:main
