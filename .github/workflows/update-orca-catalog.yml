@@ -7,12 +7,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to publish in orca-catalog.json (defaults to latest v* tag)'
+        description: 'Release tag to publish in orca-catalog.json and attach release assets (defaults to latest v* tag)'
         required: false
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: update-orca-catalog
@@ -21,9 +21,11 @@ concurrency:
 jobs:
   sync-catalog:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout main with tags
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: main
           fetch-depth: 0
@@ -47,8 +49,213 @@ jobs:
             echo "No release tag found." >&2
             exit 1
           fi
+          if [[ "$TAG" != v* ]]; then
+            echo "Release tag must start with 'v' (got '${TAG}')." >&2
+            exit 1
+          fi
           git rev-parse --verify "${TAG}^{commit}" >/dev/null
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+      - name: Validate manifest and tag
+        id: validate_manifest
+        env:
+          TAG: ${{ steps.resolve_tag.outputs.tag }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+
+          tag = os.environ["TAG"]
+          expected_version = tag.removeprefix("v")
+          commit = subprocess.check_output(
+              ["git", "rev-parse", "--verify", f"{tag}^{{commit}}"],
+              text=True,
+          ).strip()
+
+          def show_bytes(rel_path: str) -> bytes:
+              return subprocess.check_output(["git", "show", f"{commit}:{rel_path}"])
+
+          manifest = json.loads(show_bytes("orca-plugin.json").decode("utf-8"))
+          if manifest.get("manifestVersion") != 2:
+              raise SystemExit("orca-plugin.json must declare manifestVersion 2")
+
+          version = manifest.get("version")
+          if not isinstance(version, str) or not version:
+              raise SystemExit("orca-plugin.json is missing a valid version string")
+          if version != expected_version:
+              raise SystemExit(
+                  f"Tag '{tag}' does not match orca-plugin.json version '{version}' "
+                  f"(expected 'v{version}')"
+              )
+
+          contributes = manifest.get("contributes") or {}
+          for kind in ("themes", "terminalThemes", "iconThemes"):
+              for item in contributes.get(kind, []):
+                  rel_path = item["path"]
+                  parsed = json.loads(show_bytes(rel_path).decode("utf-8"))
+                  if kind == "iconThemes":
+                      for mapping_key in ("icons", "fileNames", "fileExtensions", "folderNames", "folderNamesExpanded"):
+                          for svg_path in (parsed.get(mapping_key) or {}).values():
+                              show_bytes(svg_path)
+
+          icon = manifest.get("icon")
+          if isinstance(icon, str) and icon:
+              show_bytes(icon)
+          elif isinstance(icon, dict) and icon.get("path"):
+              show_bytes(icon["path"])
+
+          cover = manifest.get("cover")
+          if isinstance(cover, str) and cover:
+              show_bytes(cover)
+          elif isinstance(cover, dict) and cover.get("path"):
+              show_bytes(cover["path"])
+
+          zip_name = f"Nem-Obsidian-Orca-v{version}.zip"
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as fh:
+              fh.write(f"version={version}\n")
+              fh.write(f"commit={commit}\n")
+              fh.write(f"zip_name={zip_name}\n")
+
+          print(f"Validated manifest v{version} at {tag} ({commit[:12]})")
+          PY
+
+      - name: Package plugin ZIP and checksums
+        id: package
+        env:
+          TAG: ${{ steps.resolve_tag.outputs.tag }}
+          COMMIT: ${{ steps.validate_manifest.outputs.commit }}
+          ZIP_NAME: ${{ steps.validate_manifest.outputs.zip_name }}
+        run: |
+          set -euo pipefail
+          OUT_DIR="${RUNNER_TEMP:-/tmp}/nem-obsidian-release"
+          rm -rf "$OUT_DIR"
+          mkdir -p "$OUT_DIR"
+          export OUT_DIR
+
+          python3 - <<'PY'
+          import json
+          import os
+          import subprocess
+          import time
+          import zipfile
+          from pathlib import Path
+
+          commit = os.environ["COMMIT"]
+          out_dir = Path(os.environ["OUT_DIR"])
+          zip_name = os.environ["ZIP_NAME"]
+          zip_path = out_dir / zip_name
+
+          allowed_root_files = {
+              "orca-plugin.json",
+              "LICENSE",
+              "README.md",
+              "CHANGELOG.md",
+          }
+          allowed_prefixes = (
+              "themes/",
+              "terminal/",
+              "icons/",
+              "images/",
+          )
+          forbidden_exact = {
+              "orca-catalog.json",
+              ".gitignore",
+              ".gitattributes",
+              "AGENTS.md",
+              "CLAUDE.md",
+              "GEMINI.md",
+          }
+          forbidden_prefixes = (
+              ".git/",
+              ".github/",
+              ".claude/",
+              ".agents/",
+              ".orca/",
+              "scripts/",
+              "Docs/",
+              "node_modules/",
+          )
+
+          epoch = int(
+              subprocess.check_output(
+                  ["git", "show", "-s", "--format=%ct", commit],
+                  text=True,
+              ).strip()
+          )
+          ts = time.gmtime(max(epoch, 315532800))[:6]
+
+          raw = subprocess.check_output(["git", "ls-tree", "-r", "-z", commit])
+          entries: list[tuple[str, str]] = []
+          for record in raw.split(b"\x00"):
+              if not record:
+                  continue
+              meta, path_bytes = record.split(b"\t", 1)
+              _mode, obj_type, oid = meta.decode("ascii").split(" ")
+              if obj_type != "blob":
+                  continue
+              rel = path_bytes.decode("utf-8")
+              if rel in allowed_root_files or rel.startswith(allowed_prefixes):
+                  entries.append((rel, oid))
+
+          entries.sort(key=lambda item: item[0])
+
+          with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+              for rel, oid in entries:
+                  blob = subprocess.check_output(["git", "cat-file", "blob", oid])
+                  info = zipfile.ZipInfo(filename=rel, date_time=ts)
+                  info.compress_type = zipfile.ZIP_DEFLATED
+                  info.create_system = 3
+                  info.external_attr = 0o100644 << 16
+                  zf.writestr(info, blob)
+
+          with zipfile.ZipFile(zip_path, "r") as zf:
+              bad = zf.testzip()
+              if bad is not None:
+                  raise SystemExit(f"Corrupt ZIP member: {bad}")
+              names = set(zf.namelist())
+              manifest = json.loads(zf.read("orca-plugin.json").decode("utf-8"))
+
+              required = set(allowed_root_files)
+              contributes = manifest.get("contributes") or {}
+              for kind in ("themes", "terminalThemes", "iconThemes"):
+                  for item in contributes.get(kind, []):
+                      required.add(item["path"])
+                      if kind == "iconThemes":
+                          icon_theme = json.loads(zf.read(item["path"]).decode("utf-8"))
+                          for mapping_key in ("icons", "fileNames", "fileExtensions", "folderNames", "folderNamesExpanded"):
+                              required.update((icon_theme.get(mapping_key) or {}).values())
+              for asset_key in ("icon", "cover"):
+                  asset = manifest.get(asset_key)
+                  if isinstance(asset, str) and asset:
+                      required.add(asset)
+                  elif isinstance(asset, dict) and asset.get("path"):
+                      required.add(asset["path"])
+
+          missing = sorted(required - names)
+          if missing:
+              raise SystemExit(f"ZIP missing required plugin files: {missing}")
+
+          leaked = sorted(
+              n for n in names
+              if n in forbidden_exact or n.startswith(forbidden_prefixes)
+          )
+          if leaked:
+              raise SystemExit(f"ZIP contains forbidden files: {leaked}")
+
+          print(f"Verified plugin ZIP: {zip_path} ({len(names)} files)")
+          PY
+
+          (
+            cd "$OUT_DIR"
+            sha256sum "$ZIP_NAME" > SHA256SUMS.txt
+            sha256sum -c SHA256SUMS.txt
+          )
+
+          echo "zip_path=${OUT_DIR}/${ZIP_NAME}" >> "$GITHUB_OUTPUT"
+          echo "checksums_path=${OUT_DIR}/SHA256SUMS.txt" >> "$GITHUB_OUTPUT"
 
       - name: Update orca-catalog.json
         env:
@@ -71,3 +278,17 @@ jobs:
           git add orca-catalog.json
           git commit -m "chore(catalog): sync orca-catalog.json for ${TAG}"
           git push origin HEAD:main
+
+      - name: Attach release ZIP and checksums to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.resolve_tag.outputs.tag }}
+          ZIP_PATH: ${{ steps.package.outputs.zip_path }}
+          CHECKSUMS_PATH: ${{ steps.package.outputs.checksums_path }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP_PATH" "$CHECKSUMS_PATH" --clobber
+          else
+            gh release create "$TAG" "$ZIP_PATH" "$CHECKSUMS_PATH" --title "Nem Obsidian ${TAG}" --generate-notes
+          fi

@@ -1,2 +1,3 @@
 * -text
 Docs/ export-ignore
+/.github/workflows/discord-mod-dev-alerts.yml export-ignore

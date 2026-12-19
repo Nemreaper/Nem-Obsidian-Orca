@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.3 — 2026-12-19
+
+- Added the Orca plugin catalog (`orca-catalog.json`) and automated tag-sync workflow (`scripts/update_orca_catalog.py` and `.github/workflows/update-orca-catalog.yml`).
+- Automated GitHub Release packaging on `v*` tags to build and attach a clean `Nem-Obsidian-Orca-v<version>.zip` plugin bundle and verified `SHA256SUMS.txt` alongside catalog sync.
+- Updated `README.md` with Orca plugin catalog install and in-place update instructions, removed the stale Discord invite link, and stopped publishing local AI agent context files. No theme changes.
+
 ## 1.1.2 — 2026-12-16
 
 - Author shown as Nemreaper. README hero is the illustrated cover, and Nem Voice is linked in More Nem projects. No theme changes.
