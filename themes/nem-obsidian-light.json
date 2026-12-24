@@ -24,15 +24,19 @@
     "--sidebar-foreground": "#141414",
     "--sidebar-primary": "#141414",
     "--sidebar-primary-foreground": "#E09548",
-    "--sidebar-accent": "#141414",
-    "--sidebar-accent-foreground": "#E09548",
+    "--sidebar-accent": "#E8DED3",
+    "--sidebar-accent-foreground": "#803C00",
     "--sidebar-border": "#CCCCCC",
     "--sidebar-ring": "#A24D00",
     "--chart-1": "#A24D00",
     "--chart-2": "#007A33",
     "--chart-3": "#0067A5",
     "--chart-4": "#C03030",
-    "--chart-5": "#8E4FA0"
+    "--chart-5": "#8E4FA0",
+    "--text-link": "#0067A5",
+    "--editor-selection": "#EED9C4",
+    "--git-decoration-added": "#007A33",
+    "--git-decoration-deleted": "#C03030"
   },
   "tokenColors": [
     {
@@ -358,6 +362,7 @@
     {
       "name": "Language self / this",
       "scope": [
+        "variable.language",
         "variable.language.self.lua",
         "variable.language.lua",
         "variable.language.this",

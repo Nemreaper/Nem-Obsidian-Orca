@@ -32,7 +32,11 @@
     "--chart-2": "#50C878",
     "--chart-3": "#2A8DCF",
     "--chart-4": "#E06C6C",
-    "--chart-5": "#B468C8"
+    "--chart-5": "#B468C8",
+    "--text-link": "#2A8DCF",
+    "--editor-selection": "#3A2816",
+    "--git-decoration-added": "#50C878",
+    "--git-decoration-deleted": "#E06C6C"
   },
   "tokenColors": [
     {
@@ -358,6 +362,7 @@
     {
       "name": "Language self / this",
       "scope": [
+        "variable.language",
         "variable.language.self.lua",
         "variable.language.lua",
         "variable.language.this",
