@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.4 — 2026-12-24
+
+- Updated **Nem Obsidian Light** sidebar accent tokens to WCAG AA-compliant `#E8DED3` fill with `#803C00` foreground while keeping Anti-Obsidian `#141414` / `#E09548` active primary shards.
+- Added high-contrast link (`--text-link`) and git decoration (`--git-decoration-added`, `--git-decoration-deleted`) tokens across Dark (`#2A8DCF`, `#50C878`, `#E06C6C`) and Light (`#0067A5`, `#007A33`, `#C03030`) themes, plus refined editor selection fills (`#3A2816` Dark, `#EED9C4` Light).
+- Added the `variable.language` scope to the `Language self / this` syntax rule in both themes for highlighting parity.
+- Expanded **Nem Obsidian Icons** mappings with `.env.production`, `.env.development`, `.env.test`, and additional code, data, media, table, test, document, and archive file extensions.
+- Hardened Orca catalog syncing and release packaging with SemVer release sorting, `terminal-themes` catalog categorization, manifest/theme/catalog schema validation, and deterministic ZIP verification.
+
 ## 1.1.3 — 2026-12-19
 
 - Added the Orca plugin catalog (`orca-catalog.json`) and automated tag-sync workflow (`scripts/update_orca_catalog.py` and `.github/workflows/update-orca-catalog.yml`).
