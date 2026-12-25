@@ -80,6 +80,11 @@ jobs:
           } >> "$GITHUB_OUTPUT"
           echo "Validated manifest v${VERSION} at ${TAG} (${COMMIT:0:12})"
 
+      - name: Run unit tests
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s Tests -p "test_*.py" -v
+
       - name: Package plugin ZIP and checksums
         id: package
         env:

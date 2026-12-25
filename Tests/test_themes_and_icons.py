@@ -23,9 +23,12 @@ from validate_orca_catalog import (  # noqa: E402
 )
 
 
+WCAG_21_SRGB_THRESHOLD = 0.04045
+
+
 def _srgb_channel(byte_val: int) -> float:
     c = byte_val / 255.0
-    return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    return c / 12.92 if c <= WCAG_21_SRGB_THRESHOLD else ((c + 0.055) / 1.055) ** 2.4
 
 
 def _relative_luminance(hex_color: str) -> float:
@@ -154,6 +157,78 @@ class ThemeTokensAndParityTests(unittest.TestCase):
                 scopes,
                 f"{label}: 'variable.language' missing from 'Language self / this' scopes",
             )
+
+    def test_wcag_21_srgb_threshold_alignment(self) -> None:
+        self.assertEqual(WCAG_21_SRGB_THRESHOLD, 0.04045)
+        self.assertAlmostEqual(_srgb_channel(10), (10 / 255.0) / 12.92, places=12)
+        self.assertAlmostEqual(
+            _srgb_channel(11), (((11 / 255.0) + 0.055) / 1.055) ** 2.4, places=12
+        )
+
+    def test_full_35_key_tokens_and_35_rule_token_colors_parity(self) -> None:
+        dark_tokens = self.dark["tokens"]
+        light_tokens = self.light["tokens"]
+        self.assertEqual(len(dark_tokens), 35)
+        self.assertEqual(len(light_tokens), 35)
+        self.assertEqual(set(dark_tokens.keys()), set(light_tokens.keys()))
+
+        dark_rules = self.dark["tokenColors"]
+        light_rules = self.light["tokenColors"]
+        self.assertEqual(len(dark_rules), 35)
+        self.assertEqual(len(light_rules), 35)
+        self.assertEqual(
+            [(r.get("name"), r.get("scope")) for r in dark_rules],
+            [(r.get("name"), r.get("scope")) for r in light_rules],
+        )
+
+    def test_wcag_21_contrast_all_ui_pairs_and_35_syntax_rules(self) -> None:
+        ui_pairs = (
+            ("--foreground", "--background"),
+            ("--foreground", "--editor-surface"),
+            ("--card-foreground", "--card"),
+            ("--popover-foreground", "--popover"),
+            ("--primary-foreground", "--primary"),
+            ("--secondary-foreground", "--secondary"),
+            ("--muted-foreground", "--muted"),
+            ("--muted-foreground", "--background"),
+            ("--accent-foreground", "--accent"),
+            ("--sidebar-foreground", "--sidebar"),
+            ("--sidebar-primary-foreground", "--sidebar-primary"),
+            ("--sidebar-accent-foreground", "--sidebar-accent"),
+            ("--foreground", "--sidebar-accent"),
+            ("--muted-foreground", "--sidebar-accent"),
+            ("--text-link", "--background"),
+            ("--text-link", "--card"),
+            ("--git-decoration-added", "--background"),
+            ("--git-decoration-added", "--sidebar"),
+            ("--git-decoration-deleted", "--background"),
+            ("--git-decoration-deleted", "--sidebar"),
+            ("--foreground", "--editor-selection"),
+            ("--chart-1", "--background"),
+            ("--chart-2", "--background"),
+            ("--chart-3", "--background"),
+            ("--chart-4", "--background"),
+            ("--chart-5", "--background"),
+        )
+        for label, theme in (("dark", self.dark), ("light", self.light)):
+            tokens = theme["tokens"]
+            for fg_key, bg_key in ui_pairs:
+                ratio = wcag_contrast(tokens[fg_key], tokens[bg_key])
+                self.assertGreaterEqual(
+                    ratio,
+                    4.5,
+                    f"{label} UI pair {fg_key} ({tokens[fg_key]}) on {bg_key} ({tokens[bg_key]}): {ratio:.2f} < 4.5",
+                )
+
+            editor_bg = tokens["--editor-surface"]
+            for rule in theme["tokenColors"]:
+                fg = rule["settings"]["foreground"]
+                ratio = wcag_contrast(fg, editor_bg)
+                self.assertGreaterEqual(
+                    ratio,
+                    4.5,
+                    f"{label} syntax rule '{rule.get('name')}' ({fg}) on {editor_bg}: {ratio:.2f} < 4.5",
+                )
 
 
 class IconThemeTests(unittest.TestCase):

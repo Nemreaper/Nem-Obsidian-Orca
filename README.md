@@ -69,11 +69,13 @@ Open **Settings -> Appearance**, choose **Nem Obsidian** or **Nem Obsidian Light
 | --- | --- | --- |
 | Primary Canvas | `#0F0F0F` | `#FFFFFF` |
 | Sidebar / Chrome | `#141414` | `#F2F2F2` |
+| Card Surface (`--card`) | `#141414` | `#F7F7F7` |
 | Elevated Popover / Well | `#1A1A1A` | `#FFFFFF` |
 | Deep Terminal Well | `#0A0A0A` | `#FFFFFF` |
-| Border / Active Sidebar Row | `#333333` | `#CCCCCC` / `#141414` |
+| Border / Active Sidebar Row (`--sidebar-accent`) | `#333333` | `#CCCCCC` / `#E8DED3` |
+| Active Shard (`--primary` / `--sidebar-primary`) | `#CD7F32` | `#141414` |
 | Current-Line / Accent Fill | `#1F1F1F` | `#F4EFE9` |
-| Active Shard / Accent Foreground | `#E09548` | `#E09548` / `#803C00` |
+| Active Shard / Accent Foreground | `#0F0F0F` / `#E09548` | `#E09548` / `#803C00` |
 | Burnished Bronze Accent / Keywords | `#CD7F32` | `#A24D00` |
 | Functions / Types / Secondary Bronze | `#E09548` | `#823900` |
 | Sidebar Nav (60%-Opacity Compensated) | `#FFBE73` | `#141414` |
