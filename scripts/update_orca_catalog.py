@@ -9,11 +9,6 @@ cleanly in GitHub Actions without needing the Orca desktop binary.
 from __future__ import annotations
 
 import argparse
-import hashlib
-import json
-import os
-import struct
-import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -22,17 +17,16 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from validate_orca_catalog import (  # noqa: E402
-    CATALOG_CONTRIBUTION_KINDS,
-    FILE_TYPE_RE,
-    MAX_CONTRIBUTES,
-    MAX_RELEASES,
-    assert_valid_catalog,
-    assert_valid_manifest,
-    git_commit_loader,
-    parse_semver,
-    png_dimensions,
-)
+try:
+    from validate_orca_catalog import (  # noqa: E402
+        assert_valid_catalog,
+        assert_valid_manifest,
+        git_commit_loader,
+    )
+except ImportError:  # pragma: no cover - standalone import fallback
+    assert_valid_catalog = None  # type: ignore[assignment]
+    assert_valid_manifest = None  # type: ignore[assignment]
+    git_commit_loader = None  # type: ignore[assignment]
 
 SCHEMA_URL = (
     "https://raw.githubusercontent.com/stablyai/orca/main/"
@@ -45,9 +39,58 @@ CATALOG_OWNER = "Nemreaper"
 PLUGIN_KEY = "nemreaper.nem-obsidian"
 REPO_URL = "https://github.com/Nemreaper/Nem-Obsidian-Orca.git"
 REPO_REF = "main"
-CATEGORIES = ["themes", "terminal-themes", "icons"]
+DEFAULT_CATEGORIES: list[str] = ["themes", "terminal-themes", "icons"]
+CATEGORIES = DEFAULT_CATEGORIES
+ALLOW_PRERELEASES = False
 
-CONTRIBUTION_KINDS = CATALOG_CONTRIBUTION_KINDS
+
+# BEGIN ORCA_CATALOG_CORE
+from functools import total_ordering
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import struct
+import subprocess
+from typing import Any, Callable
+
+MAX_RELEASES = 32
+MAX_CONTRIBUTES = 64
+
+TAG_RE = re.compile(
+    r"^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"
+    r"(-(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+    r"(\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*)?$"
+)
+SEMVER_RE = re.compile(
+    r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"
+    r"(?:-((?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)"
+    r"(?:\.(?:0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?"
+    r"(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$"
+)
+HEX40_RE = re.compile(r"^[0-9a-f]{40}$")
+HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
+FILE_TYPE_RE = re.compile(r"^[a-z0-9][a-z0-9+_-]{0,15}$")
+
+CATALOG_CONTRIBUTION_KINDS: tuple[str, ...] = (
+    "panels",
+    "commands",
+    "events",
+    "hooks",
+    "languagePacks",
+    "keybindings",
+    "vmRecipes",
+    "themes",
+    "terminalThemes",
+    "iconThemes",
+    "fonts",
+    "syntaxes",
+    "customEditors",
+    "newFiles",
+    "statusBarItems",
+    "mcpServers",
+)
 
 CATEGORY_BY_CONTRIBUTION: tuple[tuple[str, str], ...] = (
     ("themes", "themes"),
@@ -62,6 +105,85 @@ class TagImmutabilityError(ValueError):
     """Raised when a release tag moves an existing version to a different commit."""
 
 
+@total_ordering
+class SemVer:
+    """SemVer 2.0.0 version supporting strict precedence comparison."""
+
+    def __init__(
+        self,
+        major: int,
+        minor: int,
+        patch: int,
+        prerelease: tuple[str, ...] = (),
+        build: str = "",
+    ) -> None:
+        self.major = major
+        self.minor = minor
+        self.patch = patch
+        self.prerelease = prerelease
+        self.build = build
+
+    @property
+    def is_prerelease(self) -> bool:
+        return bool(self.prerelease)
+
+    def __eq__(self, other: object) -> bool:
+        if not isinstance(other, SemVer):
+            return NotImplemented
+        # Build metadata is ignored for SemVer 2.0.0 precedence.
+        return (
+            self.major == other.major
+            and self.minor == other.minor
+            and self.patch == other.patch
+            and self.prerelease == other.prerelease
+        )
+
+    def __lt__(self, other: object) -> bool:
+        if not isinstance(other, SemVer):
+            return NotImplemented
+        core_self = (self.major, self.minor, self.patch)
+        core_other = (other.major, other.minor, other.patch)
+        if core_self != core_other:
+            return core_self < core_other
+        if not self.prerelease and not other.prerelease:
+            return False
+        if not self.prerelease:
+            return False
+        if not other.prerelease:
+            return True
+        for left, right in zip(self.prerelease, other.prerelease):
+            if left == right:
+                continue
+            left_num = left.isdigit()
+            right_num = right.isdigit()
+            if left_num and right_num:
+                return int(left) < int(right)
+            if left_num != right_num:
+                return left_num
+            return left < right
+        return len(self.prerelease) < len(other.prerelease)
+
+
+def parse_semver(version_or_tag: str) -> SemVer:
+    raw = version_or_tag.strip()
+    if raw.startswith("refs/tags/"):
+        raw = raw.removeprefix("refs/tags/")
+    if raw.startswith("v"):
+        raw = raw[1:]
+    match = SEMVER_RE.fullmatch(raw)
+    if not match:
+        raise ValueError(f"Invalid SemVer 2.0.0 version: {version_or_tag!r}")
+    major, minor, patch = int(match.group(1)), int(match.group(2)), int(match.group(3))
+    pre_raw = match.group(4)
+    build = match.group(5) or ""
+    prerelease = tuple(pre_raw.split(".")) if pre_raw else ()
+    return SemVer(major, minor, patch, prerelease, build)
+
+
+def is_prerelease(version_or_tag: str) -> bool:
+    return parse_semver(version_or_tag).is_prerelease
+
+
 def git(*args: str, text: bool = True) -> str | bytes:
     proc = subprocess.run(
         ["git", *args],
@@ -72,16 +194,51 @@ def git(*args: str, text: bool = True) -> str | bytes:
     return proc.stdout.decode("utf-8") if text else proc.stdout
 
 
-def resolve_commit(ref: str) -> str:
-    commit = git("rev-parse", "--verify", f"{ref}^{{commit}}").strip()
-    if len(commit) != 40:
+def normalize_release_tag(ref: str) -> str:
+    tag = ref.strip()
+    if tag.startswith("refs/tags/"):
+        tag = tag.removeprefix("refs/tags/")
+    if not TAG_RE.fullmatch(tag):
+        raise ValueError(
+            f"Catalog entries may only be created from a release tag 'vX.Y.Z', got {ref!r}"
+        )
+    return tag
+
+
+def commit_exists(commit: str) -> bool:
+    if not HEX40_RE.fullmatch(commit):
+        return False
+    proc = subprocess.run(
+        ["git", "cat-file", "-e", f"{commit}^{{commit}}"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    return proc.returncode == 0
+
+
+def resolve_ref_commit(ref: str, *, require_tag: bool = False) -> tuple[str | None, str]:
+    if require_tag:
+        tag = normalize_release_tag(ref)
+        try:
+            commit = str(git("rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}")).strip()
+        except subprocess.CalledProcessError as exc:
+            raise ValueError(f"Release tag {tag!r} does not exist in this repository") from exc
+        if not HEX40_RE.fullmatch(commit):
+            raise ValueError(f"Expected 40-char SHA-1 commit for tag {tag!r}, got {commit!r}")
+        return tag, commit
+
+    commit = str(git("rev-parse", "--verify", f"{ref}^{{commit}}")).strip()
+    if not HEX40_RE.fullmatch(commit):
         raise ValueError(f"Expected 40-char SHA-1 commit for {ref!r}, got {commit!r}")
-    return commit
+    tag_cand = ref.strip().removeprefix("refs/tags/")
+    matched_tag = tag_cand if TAG_RE.fullmatch(tag_cand) else None
+    return matched_tag, commit
 
 
 def compute_content_hash(commit: str) -> str:
     """Compute Orca's `orca-plugin-tree-v1` SHA-256 content hash for a commit."""
     raw = git("ls-tree", "-r", "-z", commit, text=False)
+    assert isinstance(raw, bytes)
     tree: dict[str, object] = {}
     for entry in raw.split(b"\x00"):
         if not entry:
@@ -115,6 +272,7 @@ def compute_content_hash(commit: str) -> str:
     for rel, oid in files:
         rel_bytes = rel.encode("utf-8")
         blob = git("cat-file", "blob", oid, text=False)
+        assert isinstance(blob, bytes)
         digest.update(struct.pack(">Q", len(rel_bytes)))
         digest.update(rel_bytes)
         digest.update(struct.pack(">Q", len(blob)))
@@ -122,8 +280,16 @@ def compute_content_hash(commit: str) -> str:
     return digest.hexdigest()
 
 
+def png_dimensions(data: bytes) -> tuple[int, int]:
+    if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("Only PNG images are supported for dimension extraction")
+    width, height = struct.unpack(">II", data[16:24])
+    return int(width), int(height)
+
+
 def image_entry(commit: str, path: str, alt: str) -> dict[str, object]:
     data = git("show", f"{commit}:{path}", text=False)
+    assert isinstance(data, bytes)
     width, height = png_dimensions(data)
     return {
         "path": path,
@@ -193,7 +359,7 @@ def build_contributes(manifest: dict[str, Any]) -> list[dict[str, str]]:
     summary: list[dict[str, str]] = []
     if not isinstance(contributes, dict):
         return summary
-    for kind in CONTRIBUTION_KINDS:
+    for kind in CATALOG_CONTRIBUTION_KINDS:
         items = contributes.get(kind)
         if not isinstance(items, list):
             continue
@@ -208,17 +374,22 @@ def build_contributes(manifest: dict[str, Any]) -> list[dict[str, str]]:
     return summary
 
 
-def build_categories(manifest: dict[str, Any]) -> list[str]:
+def build_categories(
+    manifest: dict[str, Any],
+    *,
+    default_categories: list[str] | None = None,
+) -> list[str]:
     """Derive catalog category slugs from manifest contributions."""
+    fallback = list(DEFAULT_CATEGORIES if default_categories is None else default_categories)
     contributes = manifest.get("contributes") or {}
     if not isinstance(contributes, dict):
-        return list(CATEGORIES)
+        return fallback
     derived: list[str] = []
     for contrib_key, slug in CATEGORY_BY_CONTRIBUTION:
         items = contributes.get(contrib_key)
         if isinstance(items, list) and items and slug not in derived:
             derived.append(slug)
-    return derived or list(CATEGORIES)
+    return derived or fallback
 
 
 def _extract_file_types(items: Any) -> list[str]:
@@ -247,7 +418,12 @@ def build_file_types(manifest: dict[str, Any]) -> tuple[list[str], list[str]]:
         return [], []
     syntaxes = contributes.get("syntaxes") or []
     custom_editors = contributes.get("customEditors") or []
-    handled = _extract_file_types([*(syntaxes if isinstance(syntaxes, list) else []), *(custom_editors if isinstance(custom_editors, list) else [])])
+    handled = _extract_file_types(
+        [
+            *(syntaxes if isinstance(syntaxes, list) else []),
+            *(custom_editors if isinstance(custom_editors, list) else []),
+        ]
+    )
     editor_only = _extract_file_types(custom_editors)
     return handled, editor_only
 
@@ -276,17 +452,19 @@ def build_images(commit: str, manifest: dict[str, Any]) -> dict[str, object] | N
 
 
 def read_manifest_at_commit(commit: str) -> dict[str, Any]:
-    return json.loads(git("show", f"{commit}:orca-plugin.json"))
+    raw = git("show", f"{commit}:orca-plugin.json")
+    assert isinstance(raw, str)
+    return json.loads(raw)
 
 
-def build_release_entry(
+def build_release_entry_core(
     commit: str,
     *,
-    validate: bool = True,
+    manifest_validator: Callable[[dict[str, Any], str], None] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     manifest = read_manifest_at_commit(commit)
-    if validate:
-        assert_valid_manifest(manifest, loader=git_commit_loader(commit))
+    if manifest_validator is not None:
+        manifest_validator(manifest, commit)
     elif manifest.get("manifestVersion") != 2:
         raise ValueError("Catalog releases require manifestVersion 2")
 
@@ -328,21 +506,76 @@ def build_release_entry(
     return manifest, entry
 
 
-def load_existing_plugin_entry(catalog_path: Path) -> dict[str, Any] | None:
+def is_valid_existing_release(
+    entry: object,
+    *,
+    allow_prereleases: bool | None = None,
+    verify_commit_exists: bool = True,
+) -> bool:
+    allow_pre = ALLOW_PRERELEASES if allow_prereleases is None else allow_prereleases
+    if not isinstance(entry, dict):
+        return False
+    version = entry.get("version")
+    commit = entry.get("commit")
+    content_hash = entry.get("contentHash")
+    if not isinstance(version, str) or not version.strip():
+        return False
+    try:
+        parsed = parse_semver(version)
+    except ValueError:
+        return False
+    if parsed.is_prerelease and not allow_pre:
+        return False
+    if not isinstance(commit, str) or not HEX40_RE.fullmatch(commit):
+        return False
+    if verify_commit_exists and not commit_exists(commit):
+        return False
+    if not isinstance(content_hash, str) or not HEX64_RE.fullmatch(content_hash):
+        return False
+    return True
+
+
+def load_existing_plugin_entry(
+    catalog_path: Path,
+    *,
+    plugin_key: str | None = None,
+) -> dict[str, Any] | None:
+    target_key = PLUGIN_KEY if plugin_key is None else plugin_key
     if not catalog_path.exists():
         return None
-    data = json.loads(catalog_path.read_text(encoding="utf-8"))
+    raw_text = catalog_path.read_text(encoding="utf-8").strip()
+    if not raw_text:
+        return None
+    data = json.loads(raw_text)
     for plugin in data.get("plugins", []):
-        if plugin.get("id") == PLUGIN_KEY:
+        if isinstance(plugin, dict) and plugin.get("id") == target_key:
             return plugin
     return None
 
 
-def load_existing_releases(catalog_path: Path) -> list[dict[str, Any]]:
-    plugin = load_existing_plugin_entry(catalog_path)
-    if plugin and isinstance(plugin.get("releases"), list):
-        return plugin["releases"]
-    return []
+def load_existing_releases(
+    catalog_path: Path,
+    *,
+    plugin_key: str | None = None,
+    filter_valid: bool = False,
+    allow_prereleases: bool | None = None,
+    verify_commit_exists: bool = True,
+) -> list[dict[str, Any]]:
+    plugin = load_existing_plugin_entry(catalog_path, plugin_key=plugin_key)
+    if not plugin or not isinstance(plugin.get("releases"), list):
+        return []
+    releases = plugin["releases"]
+    if not filter_valid:
+        return list(releases)
+    return [
+        r
+        for r in releases
+        if is_valid_existing_release(
+            r,
+            allow_prereleases=allow_prereleases,
+            verify_commit_exists=verify_commit_exists,
+        )
+    ]
 
 
 def sort_releases_desc(releases: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -383,17 +616,26 @@ def _resolve_newest_metadata(
     new_entry: dict[str, Any],
     new_manifest: dict[str, Any],
     existing_plugin: dict[str, Any] | None,
+    *,
+    default_categories: list[str] | None = None,
+    manifest_reader: Callable[[str], dict[str, Any]] | None = None,
 ) -> tuple[str, list[str]]:
+    reader = read_manifest_at_commit if manifest_reader is None else manifest_reader
     if newest_release.get("version") == new_entry.get("version"):
-        return str(new_manifest["description"]), build_categories(new_manifest)
+        return (
+            str(new_manifest["description"]),
+            build_categories(new_manifest, default_categories=default_categories),
+        )
 
     newest_commit = newest_release.get("commit")
     if isinstance(newest_commit, str) and newest_commit:
         try:
-            newest_manifest = read_manifest_at_commit(newest_commit)
+            newest_manifest = reader(newest_commit)
             desc = newest_manifest.get("description")
             if isinstance(desc, str) and desc.strip():
-                return desc, build_categories(newest_manifest)
+                return desc, build_categories(
+                    newest_manifest, default_categories=default_categories
+                )
         except (subprocess.CalledProcessError, ValueError, KeyError, json.JSONDecodeError):
             pass
 
@@ -405,26 +647,129 @@ def _resolve_newest_metadata(
     fallback_cats = (
         existing_plugin.get("categories")
         if isinstance(existing_plugin, dict) and isinstance(existing_plugin.get("categories"), list)
-        else build_categories(new_manifest)
+        else build_categories(new_manifest, default_categories=default_categories)
     )
     return fallback_desc, list(fallback_cats)
 
 
-def update_catalog(
+def validate_catalog_core(
+    catalog: dict[str, Any],
+    *,
+    plugin_key: str | None = None,
+    expected_ref: str | None = None,
+    allow_prereleases: bool | None = None,
+    verify_commit_exists: bool = True,
+) -> None:
+    target_key = PLUGIN_KEY if plugin_key is None else plugin_key
+    allow_pre = ALLOW_PRERELEASES if allow_prereleases is None else allow_prereleases
+    if catalog.get("catalogVersion") != CATALOG_VERSION:
+        raise ValueError(f"Invalid catalogVersion: {catalog.get('catalogVersion')!r}")
+    plugins = catalog.get("plugins")
+    if not isinstance(plugins, list) or not plugins:
+        raise ValueError("Catalog must contain at least one plugin entry")
+    plugin = next((p for p in plugins if isinstance(p, dict) and p.get("id") == target_key), None)
+    if plugin is None:
+        raise ValueError(f"Catalog missing plugin {target_key!r}")
+    releases = plugin.get("releases")
+    if not isinstance(releases, list) or not releases:
+        raise ValueError("Catalog plugin must contain at least one release row")
+
+    seen_versions: set[str] = set()
+    parsed_versions: list[SemVer] = []
+    for row in releases:
+        if not is_valid_existing_release(
+            row,
+            allow_prereleases=allow_pre,
+            verify_commit_exists=verify_commit_exists,
+        ):
+            raise ValueError(f"Invalid or unreachable release row in catalog: {row!r}")
+        version = str(row["version"])
+        if version in seen_versions:
+            raise ValueError(f"Duplicate release version in catalog: {version!r}")
+        seen_versions.add(version)
+        parsed_versions.append(parse_semver(version))
+
+    if parsed_versions != sorted(parsed_versions, reverse=True):
+        raise ValueError(
+            "Catalog releases are not sorted in descending SemVer precedence order: "
+            f"{[str(r['version']) for r in releases]!r}"
+        )
+
+    if expected_ref is not None:
+        tag, commit = resolve_ref_commit(expected_ref, require_tag=True)
+        assert tag is not None
+        if not allow_pre and is_prerelease(tag):
+            raise ValueError(f"Prerelease tag {tag!r} is excluded from the main catalog")
+        expected_version = tag[1:]
+        matched = next(
+            (
+                row
+                for row in releases
+                if row.get("version") == expected_version and row.get("commit") == commit
+            ),
+            None,
+        )
+        if matched is None:
+            raise ValueError(
+                f"Catalog does not contain expected release {expected_version} @ {commit}"
+            )
+
+
+def update_catalog_core(
     ref: str,
     catalog_path: Path,
     *,
+    plugin_key: str | None = None,
+    repo_url: str | None = None,
+    default_categories: list[str] | None = None,
+    allow_prereleases: bool | None = None,
     allow_retag: bool = False,
-    validate: bool = True,
+    require_tag: bool = False,
+    filter_existing_releases: bool = False,
+    verify_commit_exists: bool = True,
+    manifest_validator: Callable[[dict[str, Any], str], None] | None = None,
+    catalog_validator: Callable[[dict[str, Any]], None] | None = None,
+    commit_resolver: Callable[[str], tuple[str | None, str]] | None = None,
+    entry_builder: Callable[[str], tuple[dict[str, Any], dict[str, Any]]] | None = None,
+    manifest_reader: Callable[[str], dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    commit = resolve_commit(ref)
-    manifest, new_entry = build_release_entry(commit, validate=validate)
+    target_key = PLUGIN_KEY if plugin_key is None else plugin_key
+    target_url = REPO_URL if repo_url is None else repo_url
+    allow_pre = ALLOW_PRERELEASES if allow_prereleases is None else allow_prereleases
 
-    existing_plugin = load_existing_plugin_entry(catalog_path)
-    existing_releases = (
-        existing_plugin["releases"]
-        if existing_plugin and isinstance(existing_plugin.get("releases"), list)
-        else []
+    if commit_resolver is not None:
+        tag, commit = commit_resolver(ref)
+    else:
+        tag, commit = resolve_ref_commit(ref, require_tag=require_tag)
+
+    if tag is not None and not allow_pre and is_prerelease(tag):
+        raise ValueError(f"Prerelease tag {tag!r} is excluded from the main catalog")
+
+    if entry_builder is not None:
+        manifest, new_entry = entry_builder(commit)
+    else:
+        manifest, new_entry = build_release_entry_core(
+            commit, manifest_validator=manifest_validator
+        )
+
+    new_version = str(new_entry.get("version", ""))
+    if not allow_pre and is_prerelease(new_version):
+        raise ValueError(f"Prerelease version {new_version!r} is excluded from the main catalog")
+    if require_tag and tag is not None:
+        expected_version = tag[1:]
+        if manifest.get("version") != expected_version:
+            raise ValueError(
+                f"Tag {tag!r} (version {expected_version!r}) does not match "
+                f"orca-plugin.json version {manifest.get('version')!r} at {commit[:12]}"
+            )
+
+    existing_plugin = load_existing_plugin_entry(catalog_path, plugin_key=target_key)
+    existing_releases = load_existing_releases(
+        catalog_path,
+        plugin_key=target_key,
+        filter_valid=filter_existing_releases,
+        allow_prereleases=allow_pre,
+        verify_commit_exists=verify_commit_exists,
     )
     check_tag_immutability(existing_releases, new_entry, allow_retag=allow_retag)
 
@@ -440,6 +785,8 @@ def update_catalog(
         new_entry,
         manifest,
         existing_plugin,
+        default_categories=default_categories,
+        manifest_reader=manifest_reader,
     )
 
     catalog: dict[str, Any] = {
@@ -449,10 +796,10 @@ def update_catalog(
         "owner": CATALOG_OWNER,
         "plugins": [
             {
-                "id": PLUGIN_KEY,
+                "id": target_key,
                 "source": {
                     "kind": "git",
-                    "url": REPO_URL,
+                    "url": target_url,
                     "ref": REPO_REF,
                 },
                 "description": description,
@@ -462,14 +809,82 @@ def update_catalog(
         ],
     }
 
-    if validate:
-        assert_valid_catalog(catalog, verify_image_digests=False)
+    if catalog_validator is not None:
+        catalog_validator(catalog)
+    elif verify_commit_exists:
+        validate_catalog_core(
+            catalog,
+            plugin_key=target_key,
+            expected_ref=tag if require_tag else None,
+            allow_prereleases=allow_pre,
+            verify_commit_exists=True,
+        )
 
     return catalog
 
 
 def _env_flag(name: str) -> bool:
     return os.environ.get(name, "").strip().lower() in {"1", "true", "yes"}
+# END ORCA_CATALOG_CORE
+
+CONTRIBUTION_KINDS = CATALOG_CONTRIBUTION_KINDS
+
+
+def resolve_commit(ref: str) -> str:
+    _, commit = resolve_ref_commit(ref, require_tag=False)
+    return commit
+
+
+def _validate_manifest_with_local_schema(manifest: dict[str, Any], commit: str) -> None:
+    if assert_valid_manifest is not None and git_commit_loader is not None:
+        assert_valid_manifest(manifest, loader=git_commit_loader(commit))
+    elif manifest.get("manifestVersion") != 2:
+        raise ValueError("Catalog releases require manifestVersion 2")
+
+
+def build_release_entry(
+    commit: str,
+    *,
+    validate: bool = True,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    validator = _validate_manifest_with_local_schema if validate else None
+    return build_release_entry_core(commit, manifest_validator=validator)
+
+
+def update_catalog(
+    ref: str,
+    catalog_path: Path,
+    *,
+    allow_retag: bool = False,
+    validate: bool = True,
+) -> dict[str, Any]:
+    def _resolve(raw_ref: str) -> tuple[str | None, str]:
+        commit = resolve_commit(raw_ref)
+        tag_cand = raw_ref.strip().removeprefix("refs/tags/")
+        matched_tag = tag_cand if TAG_RE.fullmatch(tag_cand) else None
+        return matched_tag, commit
+
+    catalog_validator = (
+        (lambda catalog: assert_valid_catalog(catalog, verify_image_digests=False))
+        if (validate and assert_valid_catalog is not None)
+        else None
+    )
+
+    return update_catalog_core(
+        ref,
+        catalog_path,
+        plugin_key=PLUGIN_KEY,
+        repo_url=REPO_URL,
+        default_categories=DEFAULT_CATEGORIES,
+        allow_prereleases=ALLOW_PRERELEASES,
+        allow_retag=allow_retag,
+        require_tag=False,
+        filter_existing_releases=False,
+        verify_commit_exists=False,
+        commit_resolver=_resolve,
+        entry_builder=lambda commit: build_release_entry(commit, validate=validate),
+        catalog_validator=catalog_validator,
+    )
 
 
 def main() -> int:

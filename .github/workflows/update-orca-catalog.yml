@@ -127,6 +127,7 @@ jobs:
       - name: Commit and push catalog update
         env:
           TAG: ${{ steps.resolve_tag.outputs.tag }}
+          ALLOW_RETAG: ${{ inputs.allow_retag == true && 'true' || 'false' }}
         run: |
           set -euo pipefail
           if git diff --quiet -- orca-catalog.json; then
@@ -135,9 +136,34 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add orca-catalog.json
-          git commit -m "chore(catalog): sync orca-catalog.json for ${TAG}"
-          git push origin HEAD:main
+          MAX_ATTEMPTS=5
+          for attempt in $(seq 1 "$MAX_ATTEMPTS"); do
+            if [ "$attempt" -gt 1 ]; then
+              git fetch --no-tags origin +refs/heads/main:refs/remotes/origin/main
+              git checkout -B main origin/main
+              python3 scripts/update_orca_catalog.py --ref "$TAG"
+              python3 scripts/validate_orca_catalog.py \
+                --manifest orca-plugin.json \
+                --catalog orca-catalog.json \
+                --repo-root .
+              if git diff --quiet -- orca-catalog.json; then
+                echo "orca-catalog.json is already up to date for ${TAG}."
+                exit 0
+              fi
+            fi
+            git add orca-catalog.json
+            git commit -m "chore(catalog): sync orca-catalog.json for ${TAG}"
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            git rebase --abort >/dev/null 2>&1 || true
+            if [ "$attempt" -lt "$MAX_ATTEMPTS" ]; then
+              echo "::warning::Catalog push raced on main (attempt ${attempt}/${MAX_ATTEMPTS}); retrying..."
+              sleep "$attempt"
+            fi
+          done
+          echo "::error::Failed to push orca-catalog.json to main after ${MAX_ATTEMPTS} attempts."
+          exit 1
 
       - name: Attach release ZIP and checksums to GitHub Release
         env:
