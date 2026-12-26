@@ -145,7 +145,7 @@ class SemVerAndCatalogOrderingTests(unittest.TestCase):
             "2.0.0",
         ]
         parsed = [validate_orca_catalog.parse_semver(v) for v in ordered]
-        for left, right in zip(parsed, parsed[1:]):
+        for left, right in zip(parsed, parsed[1:], strict=False):
             self.assertLess(left, right)
         self.assertEqual(
             validate_orca_catalog.parse_semver("1.0.0+build.1"),
@@ -516,6 +516,8 @@ class P25TerminalThemesSyntaxesLanguagePacksTests(unittest.TestCase):
                 "orca-catalog.json": "{}\n",
                 "Tests/test_dummy.py": "pass\n",
                 "scripts/helper.py": "pass\n",
+                "pyproject.toml": "[tool.ruff]\n",
+                ".ruff_cache/CACHEDIR.TAG": "Signature\n",
                 "themes/dark.json": json.dumps(
                     {
                         "schemaVersion": 1,
@@ -611,6 +613,34 @@ class P25TerminalThemesSyntaxesLanguagePacksTests(unittest.TestCase):
             self.assertNotIn("orca-catalog.json", packaged)
             self.assertNotIn("Tests/test_dummy.py", packaged)
             self.assertNotIn("scripts/helper.py", packaged)
+            self.assertNotIn("pyproject.toml", packaged)
+            self.assertNotIn(".ruff_cache/CACHEDIR.TAG", packaged)
+
+    def test_forbidden_package_paths_block_pyproject_and_ruff_cache(self) -> None:
+        self.assertTrue(validate_orca_catalog.is_forbidden_package_path("pyproject.toml"))
+        self.assertTrue(validate_orca_catalog.is_forbidden_package_path(".ruff_cache"))
+        self.assertTrue(validate_orca_catalog.is_forbidden_package_path(".ruff_cache/CACHEDIR.TAG"))
+
+    def test_git_commit_loader_passes_timeout_and_check_false(self) -> None:
+        fake_proc = subprocess.CompletedProcess(
+            args=["git", "show", f"{SAMPLE_COMMIT_A}:orca-plugin.json"],
+            returncode=0,
+            stdout=b"{}",
+            stderr=b"",
+        )
+        with mock.patch.object(validate_orca_catalog.subprocess, "run", return_value=fake_proc) as m_run:
+            loader = validate_orca_catalog.git_commit_loader(SAMPLE_COMMIT_A)
+            self.assertEqual(loader("orca-plugin.json"), b"{}")
+        m_run.assert_called_once()
+        _, kwargs = m_run.call_args
+        self.assertIs(kwargs.get("check"), False)
+        self.assertIsNotNone(kwargs.get("timeout"))
+        self.assertGreater(kwargs["timeout"], 0)
+
+    def test_validate_workflow_runs_pinned_ruff(self) -> None:
+        wf_text = (REPO_ROOT / ".github" / "workflows" / "validate.yml").read_text(encoding="utf-8")
+        self.assertIn("ruff==0.16.0", wf_text)
+        self.assertIn("ruff check", wf_text)
 
 
 if __name__ == "__main__":

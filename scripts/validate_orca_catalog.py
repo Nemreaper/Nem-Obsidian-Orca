@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 FileLoader = Callable[[str], bytes]
+GIT_SUBPROCESS_TIMEOUT_SEC = 60.0
 
 SEMVER_RE = re.compile(
     r"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
@@ -293,6 +294,8 @@ FORBIDDEN_PACKAGE_EXACT = frozenset(
         "orca-catalog.json",
         ".gitignore",
         ".gitattributes",
+        "pyproject.toml",
+        ".ruff_cache",
         "AGENTS.md",
         "CLAUDE.md",
         "GEMINI.md",
@@ -304,6 +307,7 @@ FORBIDDEN_PACKAGE_PREFIXES = (
     ".claude/",
     ".agents/",
     ".orca/",
+    ".ruff_cache/",
     "scripts/",
     "Docs/",
     "docs/",
@@ -346,7 +350,7 @@ class SemVer:
         if not other.prerelease:
             return -1
 
-        for left, right in zip(self.prerelease, other.prerelease):
+        for left, right in zip(self.prerelease, other.prerelease, strict=False):
             if left == right:
                 continue
             left_num = isinstance(left, int)
@@ -469,8 +473,10 @@ def git_commit_loader(commit: str, cwd: Path | None = None) -> FileLoader:
         proc = subprocess.run(
             ["git", "show", f"{commit}:{rel_path}"],
             cwd=cwd,
+            check=False,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
+            timeout=GIT_SUBPROCESS_TIMEOUT_SEC,
         )
         if proc.returncode != 0:
             raise FileNotFoundError(f"{commit}:{rel_path} not found in git")
@@ -1315,7 +1321,7 @@ def validate_catalog(
                                     )
                                 )
 
-        for prev, curr in zip(parsed_versions, parsed_versions[1:]):
+        for prev, curr in zip(parsed_versions, parsed_versions[1:], strict=False):
             if prev[2] < curr[2]:
                 errors.append(
                     f"{p_ctx}.releases are not sorted by SemVer descending: "

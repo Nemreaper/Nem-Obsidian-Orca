@@ -25,6 +25,8 @@ from validate_orca_catalog import (  # noqa: E402
     is_forbidden_package_path,
 )
 
+GIT_SUBPROCESS_TIMEOUT_SEC = 60.0
+
 
 def package_plugin_zip(
     commit: str,
@@ -37,6 +39,8 @@ def package_plugin_zip(
         ["git", "rev-parse", "--verify", f"{commit}^{{commit}}"],
         cwd=cwd,
         text=True,
+        encoding="utf-8",
+        timeout=GIT_SUBPROCESS_TIMEOUT_SEC,
     ).strip()
     loader = git_commit_loader(resolved_commit, cwd=cwd)
     manifest = json.loads(loader("orca-plugin.json").decode("utf-8"))
@@ -49,11 +53,17 @@ def package_plugin_zip(
             ["git", "show", "-s", "--format=%ct", resolved_commit],
             cwd=cwd,
             text=True,
+            encoding="utf-8",
+            timeout=GIT_SUBPROCESS_TIMEOUT_SEC,
         ).strip()
     )
     ts = time.gmtime(max(epoch, 315532800))[:6]
 
-    raw = subprocess.check_output(["git", "ls-tree", "-r", "-z", resolved_commit], cwd=cwd)
+    raw = subprocess.check_output(
+        ["git", "ls-tree", "-r", "-z", resolved_commit],
+        cwd=cwd,
+        timeout=GIT_SUBPROCESS_TIMEOUT_SEC,
+    )
     entries: list[tuple[str, str]] = []
     for record in raw.split(b"\x00"):
         if not record:
@@ -77,7 +87,11 @@ def package_plugin_zip(
     zip_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for rel, oid in entries:
-            blob = subprocess.check_output(["git", "cat-file", "blob", oid], cwd=cwd)
+            blob = subprocess.check_output(
+                ["git", "cat-file", "blob", oid],
+                cwd=cwd,
+                timeout=GIT_SUBPROCESS_TIMEOUT_SEC,
+            )
             info = zipfile.ZipInfo(filename=rel, date_time=ts)
             info.compress_type = zipfile.ZIP_DEFLATED
             info.create_system = 3

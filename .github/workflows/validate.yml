@@ -26,6 +26,12 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Install ruff
+        run: python3 -m pip install --no-cache-dir ruff==0.16.0
+
+      - name: Run ruff lint
+        run: ruff check .
+
       - name: Validate manifest and catalog
         run: python3 scripts/validate_orca_catalog.py --manifest orca-plugin.json --catalog orca-catalog.json --repo-root .
 
