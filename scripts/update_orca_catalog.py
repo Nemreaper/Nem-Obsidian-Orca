@@ -45,18 +45,20 @@ ALLOW_PRERELEASES = False
 
 
 # BEGIN ORCA_CATALOG_CORE
-from functools import total_ordering
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import struct
 import subprocess
-from typing import Any, Callable
+from collections.abc import Callable
+from functools import total_ordering
+from pathlib import Path
+from typing import Any
 
 MAX_RELEASES = 32
 MAX_CONTRIBUTES = 64
+GIT_SUBPROCESS_TIMEOUT_SEC = 60.0
 
 TAG_RE = re.compile(
     r"^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"
@@ -151,7 +153,7 @@ class SemVer:
             return False
         if not other.prerelease:
             return True
-        for left, right in zip(self.prerelease, other.prerelease):
+        for left, right in zip(self.prerelease, other.prerelease, strict=False):
             if left == right:
                 continue
             left_num = left.isdigit()
@@ -166,10 +168,8 @@ class SemVer:
 
 def parse_semver(version_or_tag: str) -> SemVer:
     raw = version_or_tag.strip()
-    if raw.startswith("refs/tags/"):
-        raw = raw.removeprefix("refs/tags/")
-    if raw.startswith("v"):
-        raw = raw[1:]
+    raw = raw.removeprefix("refs/tags/")
+    raw = raw.removeprefix("v")
     match = SEMVER_RE.fullmatch(raw)
     if not match:
         raise ValueError(f"Invalid SemVer 2.0.0 version: {version_or_tag!r}")
@@ -184,12 +184,16 @@ def is_prerelease(version_or_tag: str) -> bool:
     return parse_semver(version_or_tag).is_prerelease
 
 
-def git(*args: str, text: bool = True) -> str | bytes:
+def git(
+    *args: str,
+    text: bool = True,
+    timeout: float = GIT_SUBPROCESS_TIMEOUT_SEC,
+) -> str | bytes:
     proc = subprocess.run(
         ["git", *args],
         check=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
+        timeout=timeout,
     )
     return proc.stdout.decode("utf-8") if text else proc.stdout
 
@@ -210,8 +214,10 @@ def commit_exists(commit: str) -> bool:
         return False
     proc = subprocess.run(
         ["git", "cat-file", "-e", f"{commit}^{{commit}}"],
+        check=False,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
+        timeout=GIT_SUBPROCESS_TIMEOUT_SEC,
     )
     return proc.returncode == 0
 
@@ -530,9 +536,7 @@ def is_valid_existing_release(
         return False
     if verify_commit_exists and not commit_exists(commit):
         return False
-    if not isinstance(content_hash, str) or not HEX64_RE.fullmatch(content_hash):
-        return False
-    return True
+    return isinstance(content_hash, str) and bool(HEX64_RE.fullmatch(content_hash))
 
 
 def load_existing_plugin_entry(
