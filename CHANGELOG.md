@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 — 2026-12-28
+
+- Added 44 new Orca theme tokens (`35 -> 79` total across **Nem Obsidian** Dark and **Nem Obsidian Light** `O4 — True Anti-Obsidian`), using opaque `#RRGGBB` values with exact Dark/Light parity and WCAG 2.1 `>= 4.5:1` contrast.
+- Polished the Dark Worktree Sidebar in Obsidian Orange (`--worktree-sidebar-foreground: #FFBE73`, `--worktree-sidebar-active: #333333`) and preserved Light `--worktree-sidebar-active: #E8DED3`.
+- Expanded theme token parity and WCAG 2.1 contrast test coverage (`30/30` tests).
+
 ## 1.1.4 — 2026-12-24
 
 - Updated **Nem Obsidian Light** sidebar accent tokens to WCAG AA-compliant `#E8DED3` fill with `#803C00` foreground while keeping Anti-Obsidian `#141414` / `#E09548` active primary shards.
