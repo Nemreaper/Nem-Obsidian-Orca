@@ -13,8 +13,10 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 from validate_orca_catalog import (  # noqa: E402
+    HEX6_RE,
     ICON_THEME_MAPPING_LIMIT,
     ICON_THEME_NAME_MAPS,
+    PLUGIN_APP_THEME_TOKENS,
     disk_loader,
     is_plausible_svg,
     validate_app_theme,
@@ -165,12 +167,34 @@ class ThemeTokensAndParityTests(unittest.TestCase):
             _srgb_channel(11), (((11 / 255.0) + 0.055) / 1.055) ** 2.4, places=12
         )
 
-    def test_full_35_key_tokens_and_35_rule_token_colors_parity(self) -> None:
+    def test_r5_light_worktree_sidebar_active_guardrail(self) -> None:
+        tokens = self.light["tokens"]
+        self.assertEqual(tokens["--worktree-sidebar-active"], "#E8DED3")
+        self.assertNotEqual(tokens["--worktree-sidebar-active"], "#141414")
+        self.assertGreaterEqual(
+            wcag_contrast(tokens["--worktree-sidebar-foreground"], tokens["--worktree-sidebar-active"]),
+            4.5,
+        )
+        self.assertGreaterEqual(
+            wcag_contrast(tokens["--worktree-sidebar-accent-foreground"], tokens["--worktree-sidebar-active"]),
+            4.5,
+        )
+
+    def test_full_79_key_tokens_and_35_rule_token_colors_parity(self) -> None:
         dark_tokens = self.dark["tokens"]
         light_tokens = self.light["tokens"]
-        self.assertEqual(len(dark_tokens), 35)
-        self.assertEqual(len(light_tokens), 35)
+        self.assertEqual(len(dark_tokens), 79)
+        self.assertEqual(len(light_tokens), 79)
         self.assertEqual(set(dark_tokens.keys()), set(light_tokens.keys()))
+        self.assertEqual(set(dark_tokens.keys()), set(PLUGIN_APP_THEME_TOKENS))
+
+        for label, tokens in (("dark", dark_tokens), ("light", light_tokens)):
+            for key, val in tokens.items():
+                self.assertRegex(
+                    val,
+                    HEX6_RE,
+                    f"{label}: token {key} ({val!r}) must be opaque #RRGGBB",
+                )
 
         dark_rules = self.dark["tokenColors"]
         light_rules = self.light["tokenColors"]
@@ -209,6 +233,55 @@ class ThemeTokensAndParityTests(unittest.TestCase):
             ("--chart-3", "--background"),
             ("--chart-4", "--background"),
             ("--chart-5", "--background"),
+            # R5: Chat tokens
+            ("--foreground", "--chat-user-message"),
+            ("--chat-bold-foreground", "--background"),
+            ("--chat-bold-foreground", "--chat-user-message"),
+            ("--chat-muted-foreground", "--background"),
+            ("--chat-muted-foreground", "--chat-user-message"),
+            ("--chat-inline-code-foreground", "--chat-inline-code"),
+            ("--foreground", "--chat-code-block"),
+            ("--chat-selection-foreground", "--chat-selection"),
+            # R5: Worktree sidebar tokens
+            ("--worktree-sidebar-foreground", "--worktree-sidebar"),
+            ("--worktree-sidebar-accent-foreground", "--worktree-sidebar-accent"),
+            ("--worktree-sidebar-foreground", "--worktree-sidebar-accent"),
+            ("--worktree-sidebar-foreground", "--worktree-sidebar-active"),
+            ("--worktree-sidebar-accent-foreground", "--worktree-sidebar-active"),
+            # R5: Diff tokens
+            ("--diff-added", "--diff-added-background"),
+            ("--diff-added", "--background"),
+            ("--foreground", "--diff-added-background"),
+            ("--foreground", "--diff-added-emphasis"),
+            ("--foreground", "--diff-added-gutter"),
+            ("--diff-removed", "--diff-removed-background"),
+            ("--diff-removed", "--background"),
+            ("--foreground", "--diff-removed-background"),
+            ("--foreground", "--diff-removed-emphasis"),
+            ("--foreground", "--diff-removed-gutter"),
+            # R5: Tab bar tokens
+            ("--tab-active-foreground", "--tab-active"),
+            ("--tab-inactive-foreground", "--tab-inactive"),
+            ("--tab-inactive-foreground", "--tab-bar"),
+            # R5: Git decoration tokens
+            ("--git-decoration-modified", "--background"),
+            ("--git-decoration-modified", "--sidebar"),
+            ("--git-decoration-modified", "--worktree-sidebar"),
+            ("--git-decoration-renamed", "--background"),
+            ("--git-decoration-renamed", "--sidebar"),
+            ("--git-decoration-renamed", "--worktree-sidebar"),
+            ("--git-decoration-untracked", "--background"),
+            ("--git-decoration-untracked", "--sidebar"),
+            ("--git-decoration-untracked", "--worktree-sidebar"),
+            ("--git-decoration-copied", "--background"),
+            ("--git-decoration-copied", "--sidebar"),
+            ("--git-decoration-copied", "--worktree-sidebar"),
+            ("--git-decoration-ignored", "--background"),
+            ("--git-decoration-ignored", "--sidebar"),
+            ("--git-decoration-ignored", "--worktree-sidebar"),
+            # R5: Theme accent and host badge tokens
+            ("--theme-accent-foreground", "--primary"),
+            ("--host-badge-foreground", "--host-badge"),
         )
         for label, theme in (("dark", self.dark), ("light", self.light)):
             tokens = theme["tokens"]
