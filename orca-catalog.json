@@ -19,6 +19,52 @@
       ],
       "releases": [
         {
+          "version": "1.2.0",
+          "commit": "24f47b8a9d9b5b008d93450de0287a3ed1fb1c75",
+          "contentHash": "8e4d2c6292ad4060f651c90a4fd38897a8cc1f1c50db0e123ff66bfe12bb96a7",
+          "execution": "data",
+          "minimumOrca": "1.4.246",
+          "name": "Nem Obsidian",
+          "contributes": [
+            {
+              "kind": "themes",
+              "name": "Nem Obsidian"
+            },
+            {
+              "kind": "themes",
+              "name": "Nem Obsidian Light"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Nem Obsidian"
+            },
+            {
+              "kind": "terminalThemes",
+              "name": "Nem Obsidian Light"
+            },
+            {
+              "kind": "iconThemes",
+              "name": "Nem Obsidian Icons"
+            }
+          ],
+          "images": {
+            "icon": {
+              "path": "images/icon.png",
+              "alt": "Nem Obsidian",
+              "sha256": "933cc36ba743c83bf3de08cfa3138f649bcaa801d8bf5d1477a69bf3e5542153",
+              "width": 512,
+              "height": 512
+            },
+            "cover": {
+              "path": "images/cover.png",
+              "alt": "Nem Obsidian Dark and Light preview for Orca showing obsidian surfaces, bronze navigation, emerald strings, cerulean constants, terminal, and swatches",
+              "sha256": "d60b17e0b72f5ac90a5f7a8f531c302d1a8bd88657f39df2d1d357ede399fc7d",
+              "width": 1600,
+              "height": 1000
+            }
+          }
+        },
+        {
           "version": "1.1.4",
           "commit": "f7df779c5a546d96ba63697d8de6e1c4722de280",
           "contentHash": "037dee5860ddb67c662340ce6b67cdabfe27353d35175453cf15a2827207ac76",
