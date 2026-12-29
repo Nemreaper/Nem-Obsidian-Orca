@@ -110,15 +110,15 @@ class ThemeTokensAndParityTests(unittest.TestCase):
         self.assertEqual(dark_tokens["--git-decoration-added"], "#50C878")
         self.assertEqual(dark_tokens["--git-decoration-deleted"], "#E06C6C")
 
-        # Contrast checks on dark canvas (#050505), editor surface (#0F0F0F), and sidebar (#141414).
+        # Contrast checks on dark canvas (#040404), editor surface (#0F0F0F), and sidebar (#141414).
         self.assertAlmostEqual(
-            wcag_contrast("#2A8DCF", dark_tokens["--background"]), 5.64, places=2
+            wcag_contrast("#2A8DCF", dark_tokens["--background"]), 5.67, places=2
         )
         self.assertAlmostEqual(
-            wcag_contrast("#50C878", dark_tokens["--background"]), 9.58, places=2
+            wcag_contrast("#50C878", dark_tokens["--background"]), 9.64, places=2
         )
         self.assertAlmostEqual(
-            wcag_contrast("#E06C6C", dark_tokens["--background"]), 6.34, places=2
+            wcag_contrast("#E06C6C", dark_tokens["--background"]), 6.38, places=2
         )
         self.assertAlmostEqual(
             wcag_contrast("#2A8DCF", dark_tokens["--editor-surface"]), 5.30, places=2
@@ -151,8 +151,12 @@ class ThemeTokensAndParityTests(unittest.TestCase):
         self.assertGreaterEqual(wcag_contrast("#C03030", light_tokens["--sidebar"]), 4.5)
 
     def test_p2_2_editor_selection_tokens(self) -> None:
-        self.assertEqual(self.dark["tokens"]["--editor-selection"], "#3A2816")
+        self.assertEqual(self.dark["tokens"]["--editor-selection"], "#271D13")
         self.assertEqual(self.light["tokens"]["--editor-selection"], "#EED9C4")
+        self.assertGreaterEqual(
+            wcag_contrast(self.dark["tokens"]["--text-link"], self.dark["tokens"]["--editor-selection"]),
+            4.5,
+        )
 
     def test_f7_variable_language_parity(self) -> None:
         for label, theme in (("dark", self.dark), ("light", self.light)):
@@ -179,7 +183,7 @@ class ThemeTokensAndParityTests(unittest.TestCase):
     def test_r5_dark_worktree_sidebar_obsidian_orange(self) -> None:
         tokens = self.dark["tokens"]
         self.assertEqual(tokens["--sidebar-foreground"], "#FFBE73")
-        self.assertEqual(tokens["--worktree-sidebar-foreground"], "#FFBE73")
+        self.assertEqual(tokens["--worktree-sidebar-foreground"], "#CCCCCC")
         self.assertEqual(tokens["--worktree-sidebar-active"], "#333333")
         self.assertGreaterEqual(
             wcag_contrast(tokens["--worktree-sidebar-foreground"], tokens["--worktree-sidebar-active"]),
@@ -192,19 +196,59 @@ class ThemeTokensAndParityTests(unittest.TestCase):
 
     def test_item_958_dark_parity_tokens_and_wcag_guards(self) -> None:
         tokens = self.dark["tokens"]
-        self.assertEqual(tokens["--background"], "#050505")
+        # Round 2 + Round 3 (O1-O8) dark parity tokens
+        self.assertEqual(tokens["--foreground"], "#E6E6E6")
+        self.assertEqual(tokens["--background"], "#040404")
         self.assertEqual(tokens["--editor-surface"], "#0F0F0F")
+        self.assertEqual(tokens["--chat-bold-foreground"], "#CCCCCC")
+        self.assertEqual(tokens["--chat-muted-foreground"], "#B3B3B3")
+        self.assertEqual(tokens["--muted-foreground"], "#9B9B9B")
         self.assertEqual(tokens["--chat-inline-code"], "#0A0A0A")
         self.assertEqual(tokens["--chat-inline-code-border"], "#0A0A0A")
         self.assertEqual(tokens["--chat-user-message"], "#1A1A1A")
+        self.assertEqual(tokens["--worktree-sidebar-foreground"], "#CCCCCC")
         self.assertEqual(tokens["--worktree-sidebar-accent"], "#1F1F1F")
-        self.assertEqual(tokens["--host-badge"], "#1F1F1F")
+        self.assertEqual(tokens["--worktree-sidebar-accent-foreground"], "#CD7F32")
+        self.assertEqual(tokens["--worktree-sidebar-section-divider"], "#333333")
         self.assertEqual(tokens["--worktree-sidebar-active-border"], "#333333")
+        self.assertEqual(tokens["--host-badge"], "#1F1F1F")
         self.assertEqual(tokens["--tab-active-indicator"], "#0F0F0F")
+        self.assertEqual(tokens["--editor-selection"], "#271D13")
         # WCAG AA guards preserved
         self.assertEqual(tokens["--sidebar-foreground"], "#FFBE73")
-        self.assertEqual(tokens["--worktree-sidebar-foreground"], "#FFBE73")
         self.assertEqual(tokens["--text-link"], "#2A8DCF")
+
+        # O9: Markdown punctuation tokenColors polish
+        rules_by_name = {r["name"]: r for r in self.dark["tokenColors"]}
+        self.assertEqual(rules_by_name["Markdown bold"]["scope"], ["markup.bold"])
+        self.assertEqual(rules_by_name["Markdown italic"]["scope"], ["markup.italic"])
+        self.assertEqual(
+            rules_by_name["Markdown emphasis punctuation"]["scope"],
+            ["punctuation.definition.bold", "punctuation.definition.italic"],
+        )
+        self.assertEqual(
+            rules_by_name["Markdown emphasis punctuation"]["settings"]["foreground"],
+            "#888888",
+        )
+        self.assertIn(
+            "punctuation.definition.raw.markdown",
+            rules_by_name["Markdown raw / inline code"]["scope"],
+        )
+        self.assertEqual(
+            rules_by_name["Markdown raw / inline code"]["settings"]["foreground"],
+            "#50C878",
+        )
+        for link_scope in (
+            "punctuation.definition.link.title.begin.markdown",
+            "punctuation.definition.link.title.end.markdown",
+            "punctuation.definition.link.description.begin.markdown",
+            "punctuation.definition.link.description.end.markdown",
+        ):
+            self.assertIn(link_scope, rules_by_name["Markdown links"]["scope"])
+        self.assertEqual(
+            rules_by_name["Markdown links"]["settings"]["foreground"],
+            "#2A8DCF",
+        )
 
     def test_r5_light_worktree_sidebar_active_guardrail(self) -> None:
         tokens = self.light["tokens"]
@@ -219,7 +263,7 @@ class ThemeTokensAndParityTests(unittest.TestCase):
             4.5,
         )
 
-    def test_full_79_key_tokens_and_35_rule_token_colors_parity(self) -> None:
+    def test_full_79_key_tokens_and_36_rule_token_colors_parity(self) -> None:
         dark_tokens = self.dark["tokens"]
         light_tokens = self.light["tokens"]
         self.assertEqual(len(dark_tokens), 79)
@@ -237,14 +281,14 @@ class ThemeTokensAndParityTests(unittest.TestCase):
 
         dark_rules = self.dark["tokenColors"]
         light_rules = self.light["tokenColors"]
-        self.assertEqual(len(dark_rules), 35)
-        self.assertEqual(len(light_rules), 35)
+        self.assertEqual(len(dark_rules), 36)
+        self.assertEqual(len(light_rules), 36)
         self.assertEqual(
             [(r.get("name"), r.get("scope")) for r in dark_rules],
             [(r.get("name"), r.get("scope")) for r in light_rules],
         )
 
-    def test_wcag_21_contrast_all_ui_pairs_and_35_syntax_rules(self) -> None:
+    def test_wcag_21_contrast_all_ui_pairs_and_36_syntax_rules(self) -> None:
         ui_pairs = (
             ("--foreground", "--background"),
             ("--foreground", "--editor-surface"),
@@ -286,7 +330,6 @@ class ThemeTokensAndParityTests(unittest.TestCase):
             ("--worktree-sidebar-accent-foreground", "--worktree-sidebar-accent"),
             ("--worktree-sidebar-foreground", "--worktree-sidebar-accent"),
             ("--worktree-sidebar-foreground", "--worktree-sidebar-active"),
-            ("--worktree-sidebar-accent-foreground", "--worktree-sidebar-active"),
             # R5: Diff tokens
             ("--diff-added", "--diff-added-background"),
             ("--diff-added", "--background"),

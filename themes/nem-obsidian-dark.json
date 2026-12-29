@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "base": "dark",
   "tokens": {
-    "--background": "#050505",
+    "--background": "#040404",
     "--editor-surface": "#0F0F0F",
-    "--foreground": "#CCCCCC",
+    "--foreground": "#E6E6E6",
     "--card": "#141414",
     "--card-foreground": "#CCCCCC",
     "--popover": "#1A1A1A",
@@ -34,12 +34,12 @@
     "--chart-4": "#E06C6C",
     "--chart-5": "#B468C8",
     "--text-link": "#2A8DCF",
-    "--editor-selection": "#3A2816",
+    "--editor-selection": "#271D13",
     "--git-decoration-added": "#50C878",
     "--git-decoration-deleted": "#E06C6C",
     "--chat-user-message": "#1A1A1A",
-    "--chat-bold-foreground": "#E6E6E6",
-    "--chat-muted-foreground": "#9B9B9B",
+    "--chat-bold-foreground": "#CCCCCC",
+    "--chat-muted-foreground": "#B3B3B3",
     "--chat-inline-code": "#0A0A0A",
     "--chat-inline-code-foreground": "#50C878",
     "--chat-inline-code-border": "#0A0A0A",
@@ -47,11 +47,11 @@
     "--chat-selection": "#3A2816",
     "--chat-selection-foreground": "#E6E6E6",
     "--worktree-sidebar": "#141414",
-    "--worktree-sidebar-foreground": "#FFBE73",
+    "--worktree-sidebar-foreground": "#CCCCCC",
     "--worktree-sidebar-accent": "#1F1F1F",
-    "--worktree-sidebar-accent-foreground": "#E09548",
+    "--worktree-sidebar-accent-foreground": "#CD7F32",
     "--worktree-sidebar-border": "#333333",
-    "--worktree-sidebar-section-divider": "#262626",
+    "--worktree-sidebar-section-divider": "#333333",
     "--worktree-sidebar-ring": "#CD7F32",
     "--worktree-sidebar-active": "#333333",
     "--worktree-sidebar-active-border": "#333333",
@@ -310,8 +310,7 @@
     {
       "name": "Markdown bold",
       "scope": [
-        "markup.bold",
-        "punctuation.definition.bold"
+        "markup.bold"
       ],
       "settings": {
         "foreground": "#CCCCCC",
@@ -321,12 +320,21 @@
     {
       "name": "Markdown italic",
       "scope": [
-        "markup.italic",
-        "punctuation.definition.italic"
+        "markup.italic"
       ],
       "settings": {
         "foreground": "#CCCCCC",
         "fontStyle": "italic"
+      }
+    },
+    {
+      "name": "Markdown emphasis punctuation",
+      "scope": [
+        "punctuation.definition.bold",
+        "punctuation.definition.italic"
+      ],
+      "settings": {
+        "foreground": "#888888"
       }
     },
     {
@@ -343,7 +351,11 @@
       "name": "Markdown links",
       "scope": [
         "markup.underline.link",
-        "string.other.link"
+        "string.other.link",
+        "punctuation.definition.link.title.begin.markdown",
+        "punctuation.definition.link.title.end.markdown",
+        "punctuation.definition.link.description.begin.markdown",
+        "punctuation.definition.link.description.end.markdown"
       ],
       "settings": {
         "foreground": "#2A8DCF"
@@ -364,7 +376,8 @@
       "scope": [
         "markup.raw",
         "markup.inline.raw",
-        "markup.fenced_code.block.markdown"
+        "markup.fenced_code.block.markdown",
+        "punctuation.definition.raw.markdown"
       ],
       "settings": {
         "foreground": "#50C878"
