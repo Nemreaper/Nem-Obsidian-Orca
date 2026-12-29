@@ -110,15 +110,24 @@ class ThemeTokensAndParityTests(unittest.TestCase):
         self.assertEqual(dark_tokens["--git-decoration-added"], "#50C878")
         self.assertEqual(dark_tokens["--git-decoration-deleted"], "#E06C6C")
 
-        # Contrast checks on dark canvas (#0F0F0F) and sidebar (#141414).
+        # Contrast checks on dark canvas (#050505), editor surface (#0F0F0F), and sidebar (#141414).
         self.assertAlmostEqual(
-            wcag_contrast("#2A8DCF", dark_tokens["--background"]), 5.30, places=2
+            wcag_contrast("#2A8DCF", dark_tokens["--background"]), 5.64, places=2
         )
         self.assertAlmostEqual(
-            wcag_contrast("#50C878", dark_tokens["--background"]), 9.01, places=2
+            wcag_contrast("#50C878", dark_tokens["--background"]), 9.58, places=2
         )
         self.assertAlmostEqual(
-            wcag_contrast("#E06C6C", dark_tokens["--background"]), 5.96, places=2
+            wcag_contrast("#E06C6C", dark_tokens["--background"]), 6.34, places=2
+        )
+        self.assertAlmostEqual(
+            wcag_contrast("#2A8DCF", dark_tokens["--editor-surface"]), 5.30, places=2
+        )
+        self.assertAlmostEqual(
+            wcag_contrast("#50C878", dark_tokens["--editor-surface"]), 9.01, places=2
+        )
+        self.assertAlmostEqual(
+            wcag_contrast("#E06C6C", dark_tokens["--editor-surface"]), 5.96, places=2
         )
         self.assertGreaterEqual(wcag_contrast("#50C878", dark_tokens["--sidebar"]), 4.5)
         self.assertGreaterEqual(wcag_contrast("#E06C6C", dark_tokens["--sidebar"]), 4.5)
@@ -169,6 +178,7 @@ class ThemeTokensAndParityTests(unittest.TestCase):
 
     def test_r5_dark_worktree_sidebar_obsidian_orange(self) -> None:
         tokens = self.dark["tokens"]
+        self.assertEqual(tokens["--sidebar-foreground"], "#FFBE73")
         self.assertEqual(tokens["--worktree-sidebar-foreground"], "#FFBE73")
         self.assertEqual(tokens["--worktree-sidebar-active"], "#333333")
         self.assertGreaterEqual(
@@ -179,6 +189,22 @@ class ThemeTokensAndParityTests(unittest.TestCase):
             wcag_contrast(tokens["--worktree-sidebar-foreground"], tokens["--worktree-sidebar"]),
             4.5,
         )
+
+    def test_item_958_dark_parity_tokens_and_wcag_guards(self) -> None:
+        tokens = self.dark["tokens"]
+        self.assertEqual(tokens["--background"], "#050505")
+        self.assertEqual(tokens["--editor-surface"], "#0F0F0F")
+        self.assertEqual(tokens["--chat-inline-code"], "#0A0A0A")
+        self.assertEqual(tokens["--chat-inline-code-border"], "#0A0A0A")
+        self.assertEqual(tokens["--chat-user-message"], "#1A1A1A")
+        self.assertEqual(tokens["--worktree-sidebar-accent"], "#1F1F1F")
+        self.assertEqual(tokens["--host-badge"], "#1F1F1F")
+        self.assertEqual(tokens["--worktree-sidebar-active-border"], "#333333")
+        self.assertEqual(tokens["--tab-active-indicator"], "#0F0F0F")
+        # WCAG AA guards preserved
+        self.assertEqual(tokens["--sidebar-foreground"], "#FFBE73")
+        self.assertEqual(tokens["--worktree-sidebar-foreground"], "#FFBE73")
+        self.assertEqual(tokens["--text-link"], "#2A8DCF")
 
     def test_r5_light_worktree_sidebar_active_guardrail(self) -> None:
         tokens = self.light["tokens"]
