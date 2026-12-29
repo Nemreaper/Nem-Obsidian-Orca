@@ -167,6 +167,19 @@ class ThemeTokensAndParityTests(unittest.TestCase):
             _srgb_channel(11), (((11 / 255.0) + 0.055) / 1.055) ** 2.4, places=12
         )
 
+    def test_r5_dark_worktree_sidebar_obsidian_orange(self) -> None:
+        tokens = self.dark["tokens"]
+        self.assertEqual(tokens["--worktree-sidebar-foreground"], "#FFBE73")
+        self.assertEqual(tokens["--worktree-sidebar-active"], "#333333")
+        self.assertGreaterEqual(
+            wcag_contrast(tokens["--worktree-sidebar-foreground"], tokens["--worktree-sidebar-active"]),
+            4.5,
+        )
+        self.assertGreaterEqual(
+            wcag_contrast(tokens["--worktree-sidebar-foreground"], tokens["--worktree-sidebar"]),
+            4.5,
+        )
+
     def test_r5_light_worktree_sidebar_active_guardrail(self) -> None:
         tokens = self.light["tokens"]
         self.assertEqual(tokens["--worktree-sidebar-active"], "#E8DED3")
