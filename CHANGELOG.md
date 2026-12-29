@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1 — 2026-12-29
+
+- Calibrated **Nem Obsidian** Dark chat canvas and prose compensation (`--background: #040404`, `--foreground: #E6E6E6`, keeping `--editor-surface: #0F0F0F`) so the rendered chat canvas hits exact `#0F0F0F` with `#CCCCCC` prose.
+- Recessed Dark inline code to borderless `#0A0A0A` (`--chat-inline-code` and `--chat-inline-code-border`).
+- Neutralized Dark charcoal surfaces (`--chat-user-message`, `--worktree-sidebar-accent`, `--host-badge`, `#333333` divider and active row, `#0F0F0F` active tab indicator, and `#271D13` link-safe selection).
+- Raised Dark status/placeholder luminance to WCAG AA (`--chat-muted-foreground: #B3B3B3`), set neutral `#CCCCCC` worktree sidebar foreground with `#CD7F32` accent, and preserved `#FFBE73` sidebar foreground and `#2A8DCF` links.
+- Added Markdown punctuation `tokenColors` polish across both themes (`36` syntax rules in Dark/Light parity; `31/31` unit tests).
+
 ## 1.2.0 — 2026-12-28
 
 - Added 44 new Orca theme tokens (`35 -> 79` total across **Nem Obsidian** Dark and **Nem Obsidian Light** `O4 — True Anti-Obsidian`), using opaque `#RRGGBB` values with exact Dark/Light parity and WCAG 2.1 `>= 4.5:1` contrast.
